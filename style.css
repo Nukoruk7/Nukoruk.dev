@@ -1,0 +1,534 @@
+/* ============================================================
+   ぬこるくの謎解き置き場 共通スタイルシート
+   （トップページ・各クイズページ・お問い合わせ共通で使用）
+   ============================================================ */
+
+/* --- 基本設定 --- */
+:root {
+  --bg-base: #f8f8ff;          /* ghostwhite */
+  --surface: #ffffff;
+  --surface-soft: #f1f1fb;
+  --border: #e2e2f0;
+  --text-main: #0a0d3a;
+  --text-muted: #5a5d7a;
+  --accent: #3a47d6;
+  --accent-2: #7b5cff;
+  --correct: #2e7d32;
+  --incorrect: #c62828;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  padding: 72px 24px 24px; /* 上は固定ナビ分の余白 */
+  font-family: "Noto Sans JP", -apple-system, BlinkMacSystemFont,
+    "Segoe UI", "Hiragino Sans", Meiryo, sans-serif;
+  background: var(--bg-base);
+  color: var(--text-main);
+  line-height: 1.8;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--accent);
+}
+
+/* --- 共通ヘッダー --- */
+.site-header {
+  max-width: 960px;
+  margin: 16px auto 32px;
+  text-align: center;
+  animation: fadeInUp 0.7s ease both;
+}
+
+.site-title {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.site-lead {
+  margin-top: 12px;
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+/* 固定ナビ（ページ右上・スクロール追従） */
+.site-nav {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 100;
+  display: flex;
+  gap: 8px;
+}
+
+.nav-link {
+  padding: 8px 18px;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--text-main);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  box-shadow: 0 4px 14px rgba(10, 13, 58, 0.10);
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.nav-link:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+
+.nav-link.is-current {
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  border-color: transparent;
+}
+
+.site-main {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+/* --- トップページ：クイズカード一覧（CSS Grid） --- */
+.quiz-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(450px, 1fr));
+  gap: 24px;
+}
+
+.quiz-card {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(10, 13, 58, 0.06);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  animation: fadeInUp 0.6s ease both;
+}
+
+.quiz-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--accent);
+  box-shadow: 0 16px 36px rgba(10, 13, 58, 0.12);
+}
+
+/* カード内サムネイル（大きめ・中央寄せ） */
+.quiz-card-thumb {
+  width: 100%;
+  height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(58, 71, 214, 0.12), rgba(123, 92, 255, 0.16));
+}
+
+.quiz-card-thumb.is-emoji {
+  font-size: 88px;
+  line-height: 1;
+}
+
+.quiz-card-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  margin: 0 auto;
+}
+
+.quiz-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+}
+
+.quiz-card-title {
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.quiz-card-desc {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.quiz-card-difficulty {
+  margin-top: 4px;
+  color: #f0a500;
+  letter-spacing: 2px;
+}
+
+.empty-message {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 40px 0;
+}
+
+/* --- 共通フッター --- */
+.site-footer {
+  max-width: 960px;
+  margin: 48px auto 8px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+/* ============================================================
+   クイズページ専用スタイル
+   ============================================================ */
+
+.quiz-page {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 20px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+.quiz-paper {
+  padding: 32px 28px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 12px 36px rgba(10, 13, 58, 0.08);
+  animation: fadeInUp 0.7s ease both;
+}
+
+.quiz-title {
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.quiz-tags-line {
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.quiz-question {
+  margin: 24px 0;
+  padding: 20px;
+  background: var(--surface-soft);
+  border-radius: 12px;
+}
+
+.quiz-figure {
+  margin: 16px 0;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.9;
+}
+
+.quiz-hint {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* ヒント（開閉式） */
+.hint-block {
+  margin: 0 0 20px;
+}
+
+.hint-button {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  background: transparent;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  padding: 7px 16px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.hint-button:hover {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.hint-area {
+  margin-top: 10px;
+  padding: 12px 14px;
+  font-size: 13px;
+  color: var(--text-muted);
+  background: var(--surface-soft);
+  border-radius: 8px;
+}
+
+/* 解答欄 */
+.answer-box {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.answer-input {
+  flex: 1;
+  padding: 12px 14px;
+  font-family: inherit;
+  font-size: 16px; /* スマホで自動ズームしない最小サイズ */
+  color: var(--text-main);
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.answer-input:focus {
+  border-color: var(--accent);
+}
+
+.answer-input:disabled {
+  opacity: 0.6;
+}
+
+.answer-button {
+  padding: 12px 22px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.2s ease;
+}
+
+.answer-button:hover {
+  transform: translateY(-2px);
+}
+
+.answer-button:disabled {
+  cursor: default;
+  opacity: 0.5;
+  transform: none;
+}
+
+/* 正誤メッセージ */
+.result-message {
+  margin-top: 18px;
+  padding: 14px;
+  text-align: center;
+  font-weight: 800;
+  border-radius: 10px;
+}
+
+.result-message.is-correct {
+  color: var(--correct);
+  background: rgba(46, 125, 50, 0.12);
+  border: 1px solid var(--correct);
+}
+
+.result-message.is-incorrect {
+  color: var(--incorrect);
+  background: rgba(198, 40, 40, 0.10);
+  border: 1px solid var(--incorrect);
+}
+
+/* 解説エリア */
+.explanation-area {
+  margin-top: 18px;
+  padding: 18px 20px;
+  background: var(--surface-soft);
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+}
+
+.explanation-area h2 {
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+
+.explanation-area p {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+/* クリア時のXシェアボタン */
+.share-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 18px;
+  padding: 13px;
+  font-size: 15px;
+  font-weight: 800;
+  text-decoration: none;
+  color: #ffffff;
+  background: #0a0d3a;
+  border-radius: 10px;
+  transition: transform 0.15s ease, opacity 0.2s ease;
+}
+
+/* hidden 属性が display:flex に負けないよう明示 */
+.share-button[hidden] {
+  display: none;
+}
+
+.share-button:hover {
+  transform: translateY(-2px);
+  opacity: 0.92;
+}
+
+.share-button svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+/* ============================================================
+   紹介ページ専用スタイル
+   ============================================================ */
+
+.about-card {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 40px 32px;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 12px 36px rgba(10, 13, 58, 0.08);
+  animation: fadeInUp 0.7s ease both;
+}
+
+.about-avatar {
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(58, 71, 214, 0.18), rgba(123, 92, 255, 0.22));
+}
+
+.about-name {
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.about-bio {
+  margin-top: 14px;
+  font-size: 15px;
+  color: var(--text-muted);
+}
+
+.about-contact-note {
+  margin-top: 20px;
+  font-size: 14px;
+}
+
+.about-x-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 12px 22px;
+  font-size: 15px;
+  font-weight: 800;
+  text-decoration: none;
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  border-radius: 12px;
+  transition: transform 0.15s ease;
+}
+
+.about-x-link:hover {
+  transform: translateY(-2px);
+}
+
+.about-x-link svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+/* --- アニメーション定義 --- */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ============================================================
+   レスポンシブ対応（スマートフォン）
+   ============================================================ */
+@media (max-width: 768px) {
+  body {
+    padding: 64px 16px 16px; /* 上は固定ナビ分の余白 */
+  }
+
+  .site-nav {
+    top: 12px;
+    right: 12px;
+  }
+
+  .nav-link {
+    padding: 7px 14px;
+    font-size: 13px;
+  }
+
+  .site-title {
+    font-size: 24px;
+  }
+
+  /* カードは1列に */
+  .quiz-list {
+    grid-template-columns: 1fr;
+  }
+
+  .quiz-card-thumb {
+    height: 170px;
+  }
+
+  .quiz-card-thumb.is-emoji {
+    font-size: 72px;
+  }
+
+  .quiz-paper,
+  .contact-section {
+    padding: 24px 18px;
+  }
+
+  /* 解答欄を縦並びに */
+  .answer-box {
+    flex-direction: column;
+  }
+
+  .answer-button {
+    width: 100%;
+  }
+}

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ひらめき小問 〜記号の謎〜 | ぬこるくの謎解き置き場</title>
+
+  <!-- フォント (Google Fonts: Noto Sans JP) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- 一つ上の階層の共通スタイル -->
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <!-- 固定ナビ（ページ右上・スクロール追従） -->
+  <nav class="site-nav">
+    <a href="../index.html" class="nav-link">謎解き一覧</a>
+    <a href="../about.html" class="nav-link">紹介</a>
+  </nav>
+
+  <main class="quiz-page">
+    <article class="quiz-paper">
+      <h1 class="quiz-title">ひらめき小問 〜記号の謎〜</h1>
+      <p class="quiz-tags-line">難易度 ★☆☆</p>
+
+      <!-- 問題文 -->
+      <div class="quiz-question">
+        <p>下の対応から、最後の「？」に入る<strong>ひらがな</strong>を答えてください。</p>
+        <p class="quiz-figure">
+          1 → い<br />
+          2 → に<br />
+          3 → さん<br />
+          4 → ？
+        </p>
+      </div>
+
+      <!-- ヒント（ボタンで任意に開閉。問題の下のほうに配置） -->
+      <div class="hint-block">
+        <button type="button" id="hint-button" class="hint-button">ヒントを見る</button>
+        <p id="hint-area" class="hint-area" hidden></p>
+      </div>
+
+      <!-- 解答欄 -->
+      <div class="answer-box">
+        <input
+          type="text"
+          id="answer-input"
+          class="answer-input"
+          placeholder="ひらがなで解答"
+          autocomplete="off"
+        />
+        <button id="answer-button" class="answer-button">解答する</button>
+      </div>
+
+      <!-- 正誤メッセージ -->
+      <p id="result-message" class="result-message" style="display: none"></p>
+
+      <!-- 解説エリア -->
+      <div id="explanation-area" class="explanation-area" style="display: none"></div>
+
+      <!-- クリア時のXシェアボタン（正解で表示） -->
+      <a id="share-button" class="share-button" hidden target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24h-6.66l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+        </svg>
+        結果をXでツイート
+      </a>
+    </article>
+
+    <!-- 一覧へ戻る（問題の下に配置） -->
+    <a class="back-link" href="../index.html">← 一覧へ戻る</a>
+  </main>
+
+  <!-- 共通エンジン → このページ固有データ -->
+  <script src="quiz-common.js"></script>
+  <script src="quiz1.js"></script>
+</body>
+</html>
