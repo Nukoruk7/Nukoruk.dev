@@ -1,0 +1,63 @@
+---
+import { site } from "../site.config";
+
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => (href === "/" ? path === "/" : path.startsWith(href.replace(/\/$/, "")));
+---
+
+<header class="header container">
+  <a class="logo" href="/">{site.name}<span aria-hidden="true">/</span>{site.nameEn}</a>
+  <nav aria-label="メイン">
+    <ul class="label">
+      {site.nav.map((item) => (
+        <li>
+          <a href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>{item.label}</a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</header>
+
+<style>
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    padding-block: 24px;
+  }
+  .logo {
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+  }
+  .logo span {
+    color: var(--sub);
+    font-weight: 400;
+    margin-inline: 0.35em;
+  }
+  ul {
+    display: flex;
+    gap: 24px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  ul a {
+    display: inline-block;
+    padding-bottom: 2px;
+    border-bottom: 1px solid transparent;
+    transition: color 0.2s;
+  }
+  ul a:hover { color: var(--ink); }
+  ul a[aria-current="page"] {
+    color: var(--ink);
+    border-bottom-color: var(--accent);
+  }
+  @media (max-width: 768px) {
+    .header { padding-block: 18px; }
+    ul { gap: 16px; }
+  }
+</style>

@@ -1,0 +1,23 @@
+import { defineCollection } from "astro:content";
+import { glob } from "astro/loaders";
+import { z } from "astro/zod";
+
+// 謎解き: 本文 = 問題文。「## 解説」以降は解説として暗号化され、正解時のみ表示
+const puzzles = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./src/content/puzzles" }),
+  schema: z.object({
+    no: z.number().int().positive(),
+    title: z.string(),
+    description: z.string(),
+    difficulty: z.number().int().min(1).max(3),
+    tags: z.array(z.string()).default([]),
+    /** 正解。表記ゆれは複数指定。判定前に正規化される */
+    answers: z.array(z.string()).min(1),
+    hint: z.string().optional(),
+    placeholder: z.string().default("ひらがなで解答"),
+    published: z.coerce.date(),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { puzzles };

@@ -1,0 +1,30 @@
+---
+// 一覧ページ共通の見出し
+interface Props {
+  label: string;
+  title: string;
+  lead?: string;
+}
+const { label, title, lead } = Astro.props;
+---
+
+<div class="page-head container">
+  <p class="label">{label}</p>
+  <h1>{title}</h1>
+  {lead && <p class="lead">{lead}</p>}
+</div>
+
+<style>
+  .page-head { padding-block: 48px 36px; }
+  p { margin: 0; }
+  h1 {
+    margin: 8px 0 0;
+    font-size: clamp(36px, 6vw, 56px);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 1.05;
+    font-feature-settings: normal;
+  }
+  .lead { margin-top: 16px; color: var(--sub); max-width: 34em; }
+  @media (max-width: 768px) { .page-head { padding-block: 28px 24px; } }
+</style>

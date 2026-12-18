@@ -1,45 +1,57 @@
-# クイズ＆謎解き広場 開発ガイド
+# ぬこるく / nukoruk 個人サイト 開発ガイド
 
-このファイルは、AIアシスタント（Claude）がプロジェクトの構造、技術スタック、およびコーディング規約を理解するための指示書です。新しいクイズの追加や機能修正を行う際は、必ずこのルールに従ってください。
+## 1. 概要
+- 自作の謎解き、曲、ブログを載せる個人サイト
+- デザインの基準は `DESIGN.md`。色、書体、余白、部品はここに従う
+- ホスティングは Cloudflare Pages（ビルド: `npm run build`、出力: `dist/`）
 
-## 1. プロジェクト概要
-一般公開向けの、趣味の自作クイズ・謎解きホームページです。
-トップページでクイズを一覧・タグ絞り込み表示し、各クイズページで問題表示とJavaScriptによる正誤判定を行います。
+## 2. 技術スタック
+- Astro（静的出力）、TypeScript、素のCSS
+- UIフレームワーク、CSSフレームワークは導入しない
+- フォント: Inter + Noto Sans JP + IBM Plex Mono（Google Fonts、`BaseLayout.astro` で読み込み）
 
-## 2. フォルダ・ファイル構成
-すべてのパスはトップページ（ルート）からの相対パス、または各フォルダからの相対パスで厳密に管理します。
+## 3. ディレクトリ構成
+```
+src/
+├─ site.config.ts          名前、bio、アイコン、連絡先、ナビ
+├─ content.config.ts       コンテンツのスキーマ
+├─ content/puzzles/*.md    謎解き
+├─ layouts/BaseLayout.astro
+├─ components/             Header, Footer, PageHead, ComingSoon, Icon
+├─ lib/answer.ts           正誤判定と解説の暗号化（ビルド時とブラウザで共用）
+├─ pages/                  ルーティング
+└─ styles/global.css       トークン、基本設定、共通部品、本文(.prose)
+public/
+├─ _redirects              旧URLの転送（Cloudflare Pages）
+└─ favicon.svg
+```
 
-## 3. 技術スタック & 主要ルール
-- **HTML5 / CSS3 / JavaScript (バニラJS, ES6+)**
-  - フレームワークや外部ライブラリ（React, Vue, jQuery等）は使用せず、ネイティブなWeb技術のみで構築する（GitHub Pages等での無料ホスティングを想定）。
-- **レスポンシブデザイン**
-  - PC・スマートフォンの両方で快適に閲覧・操作できるよう、CSS GridやFlexbox、メディアクエリ（`@media (max-width: 768px)` 等）を必須とする。
-- **フォント**
-  - Google Fonts（デフォルトは 'M PLUS Rounded 1c' または指定された日本語フォント）を`<link>`経由で読み込んで使用する。
+## 4. 謎解きの追加
+- `src/content/puzzles/<slug>.md` を作成。slug がURL `/puzzles/<slug>/` になる
+- フロントマター: `no`, `title`, `description`, `difficulty`(1〜3), `tags`, `answers`, `hint`, `placeholder`, `published`, `draft`
+- 本文 = 問題文。`## 解説` 以降は解説として扱う
+- 図や記号の中央表示は `<p class="figure">…</p>`
+- 正解の平文はHTMLに出力しない
+  - 照合: `SHA-256("id:{slug}:{正規化した解答}")`
+  - 解説: 解答から導いた鍵で AES-GCM 暗号化し、正解時のみ復号
+- 正規化: NFKC → trim → カタカナをひらがなに → 小文字化
+- 不正解時は再挑戦可。正解時に入力欄とボタンを無効化
+- Enter キーは form の submit で処理
 
-## 4. コーディング規約・仕様
+## 5. コーディング規約
+- 色はトークン（`var(--accent)` など）のみ。リテラルの色指定禁止
+- 瑠璃（`--accent`）の使用箇所は DESIGN.md の範囲に限定
+- ダークモードは `prefers-color-scheme` で対応。新しいトークンには両方の値を定義
+- コンポーネント固有のスタイルは `.astro` 内の `<style>`（スコープ付き）。共通部品は `global.css` にセクション分けして追加
+- ブレークポイント: 768px（ページ）、480px（フォームなど細部）
+- 準備中の項目はリンクにせず `.chip` で「準備中」と表示
+- サイト名、bio、連絡先は `site.config.ts` のみを編集
 
-### 4.1. トップページ (`index.html`, `main.js`)
-- **クイズデータの動的生成**: `index.html` のクイズリスト要素は空の状態で保持し、`main.js` 内の `allQuizzes` 配列データから動的にHTML（`quiz-card`）を生成する。
-- **タグフィルタリング**: ユーザーがタグボタンをクリックした際、`allQuizzes` から該当するタグを持つクイズを抽出し、画面を再描画する。
-- **カードレイアウト**: PC表示時は、カードが横に約2枚（最小幅450px程度）並ぶようにCSS Gridで調整する。カード内画像は中央寄せにする。
+## 6. コマンド
+- `npm run dev` 開発サーバー
+- `npm run build` ビルド
+- `npm run preview` ビルド結果の確認
 
-### 4.2. 各クイズページ (`quiz/*.html`, `quiz/*.js`)
-- **相対パスの注意**: `quiz/` フォルダ内に配置するため、一つ上の階層を指す `../` を適切に使用すること。
-  - スタイルシート: `../style.css`
-  - トップへ戻る: `../index.html`
-  - 画像: `../images/filename.png`
-- **正誤判定ロジック**:
-  - 解答入力欄（ひらがな想定）と「解答する」ボタンを設置する。
-  - JavaScriptで文字列の前後空白をトリミング（`.trim()`）し、カタカナ入力をひらがなに自動変換した上で、厳密に正解データと比較する。
-  - 解答後は、正誤メッセージ（正解は緑系、不正解は赤系背景）と「解説エリア」を動的に表示（`display: block`）し、二重解答を防ぐために入力欄とボタンを無効化（`disabled = true`）する。
-  - Enterキー押下でも解答ボタンが作動するようにイベントリスナーを設定する。
-
-### 4.3. CSS管理 (`style.css`)
-- スタイルはすべて1つの `style.css` で管理する。
-- コードの肥大化を防ぐため、記述の際は必ず大項目ごとにコメントアウト（例: `/* --- 基本設定 --- */`, `/* --- クイズページ専用スタイル --- */`）でセクション分けを行い、見通しを良くすること。
-- 意図しないスタイルの干渉を防ぐため、タグへの直接指定は避け、明確なクラス名（またはコンテナ配下の階層セレクタ）を使用すること。
-
-## 5. Claudeへの指示の出し方例
-- 「`main.js`の`allQuizzes`に、新しく『世界史クイズ』を追加してコードを出力して」
-- 「`quiz/`フォルダ内に作成する、新しい謎解き用の`quiz2.html`と`quiz2.js`のソースコードを、この規約ベースで作って」
+## 7. Git 運用
+- 作業ブランチ: `develop`。作業中の push は develop へ
+- Phase 完了ごとに `develop` を `main` へ push（このリポジトリに限り main への push を許可。グローバル CLAUDE.md の禁止規定より優先）

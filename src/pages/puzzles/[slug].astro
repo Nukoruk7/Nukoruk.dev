@@ -1,0 +1,223 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Icon from "../../components/Icon.astro";
+import { getCollection, type CollectionEntry } from "astro:content";
+import { seal } from "../../lib/answer";
+
+export async function getStaticPaths() {
+  const puzzles = await getCollection("puzzles", ({ data }) => !data.draft);
+  return puzzles.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+interface Props {
+  entry: CollectionEntry<"puzzles">;
+}
+const { entry } = Astro.props;
+const { data } = entry;
+
+// 本文を「## 解説」で分割。解説は正解から導いた鍵で暗号化して埋め込む
+const html = entry.rendered?.html ?? "";
+const [question, explanationBody = ""] = html.split(/<h2[^>]*>\s*解説\s*<\/h2>/);
+const explanation = explanationBody.trim() ? `<h2>解説</h2>${explanationBody}` : "";
+const sealed = await seal(entry.id, data.answers, explanation);
+
+const no = String(data.no).padStart(2, "0");
+const stars = "★".repeat(data.difficulty) + "☆".repeat(3 - data.difficulty);
+---
+
+<BaseLayout title={data.title} description={data.description}>
+  <article class="puzzle container" data-salt={entry.id} data-sealed={JSON.stringify(sealed)} data-title={data.title}>
+    <header class="head">
+      <p class="label">Puzzle · <span class="no">No.{no}</span></p>
+      <h1>{data.title}</h1>
+      <div class="meta">
+        <span class="stars" aria-label={`難易度 ${data.difficulty}`}>難易度 {stars}</span>
+        {data.tags.map((t) => <span class="tag">#{t}</span>)}
+      </div>
+    </header>
+
+    <div class="prose question" set:html={question} />
+
+    {data.hint && (
+      <div class="hint">
+        <button type="button" class="hint-btn" id="hint-button" aria-expanded="false" aria-controls="hint-area">
+          <Icon name="lightbulb" size={14} /><span>ヒントを見る</span>
+        </button>
+        <p id="hint-area" class="hint-area" hidden>{data.hint}</p>
+      </div>
+    )}
+
+    <form class="answer" id="answer-form" novalidate>
+      <label for="answer-input" class="sr-only">解答</label>
+      <input type="text" id="answer-input" class="answer-input" placeholder={data.placeholder} autocomplete="off" enterkeyhint="done" />
+      <button type="submit" id="answer-button" class="btn btn-primary">解答する</button>
+    </form>
+
+    <p id="result-message" class="result" role="status" hidden></p>
+    <div id="explanation-area" class="prose explanation" hidden></div>
+
+    <a id="share-button" class="btn btn-outline share" hidden target="_blank" rel="noopener noreferrer">
+      <Icon name="x" size={14} />結果をポストする
+    </a>
+
+    <a class="back" href="/puzzles/"><Icon name="arrow-left" size={14} />一覧へ戻る</a>
+  </article>
+</BaseLayout>
+
+<script>
+  import { unseal, normalize, type Sealed } from "../../lib/answer";
+
+  const root = document.querySelector<HTMLElement>(".puzzle");
+  const form = document.getElementById("answer-form") as HTMLFormElement | null;
+  const input = document.getElementById("answer-input") as HTMLInputElement | null;
+  const button = document.getElementById("answer-button") as HTMLButtonElement | null;
+  const result = document.getElementById("result-message");
+  const explanation = document.getElementById("explanation-area");
+  const share = document.getElementById("share-button") as HTMLAnchorElement | null;
+
+  // --- ヒント開閉 ---
+  const hintButton = document.getElementById("hint-button");
+  const hintArea = document.getElementById("hint-area");
+  if (hintButton && hintArea) {
+    const label = hintButton.querySelector("span");
+    hintButton.addEventListener("click", () => {
+      const open = hintArea.hidden;
+      hintArea.hidden = !open;
+      hintButton.setAttribute("aria-expanded", String(open));
+      if (label) label.textContent = open ? "ヒントを閉じる" : "ヒントを見る";
+    });
+  }
+
+  function show(message: string, ok: boolean) {
+    if (!result) return;
+    result.hidden = false;
+    result.textContent = message;
+    result.classList.toggle("is-correct", ok);
+    result.classList.toggle("is-incorrect", !ok);
+  }
+
+  // --- 正誤判定（Enter は form の submit で処理） ---
+  if (root && form && input && button) {
+    const salt = root.dataset.salt ?? "";
+    const sealed: Sealed[] = JSON.parse(root.dataset.sealed ?? "[]");
+    const title = root.dataset.title ?? "";
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (input.disabled) return;
+
+      if (normalize(input.value) === "") {
+        show("解答を入力してください。", false);
+        return;
+      }
+
+      let html: string | null = null;
+      try {
+        html = await unseal(salt, sealed, input.value);
+      } catch {
+        html = null;
+      }
+
+      if (html === null) {
+        show("不正解…もう一度考えてみてください。", false);
+        return;
+      }
+
+      show("正解！", true);
+      if (explanation && html) {
+        explanation.innerHTML = html;
+        explanation.hidden = false;
+      }
+      if (share) {
+        const params = new URLSearchParams({ text: `「${title}」をクリアした！`, url: location.href });
+        share.href = `https://x.com/intent/post?${params}`;
+        share.hidden = false;
+      }
+      // 二重解答防止
+      input.disabled = true;
+      button.disabled = true;
+    });
+  }
+</script>
+
+<style>
+  .puzzle { max-width: calc(var(--read) + var(--gutter) * 2); padding-block: 40px 24px; }
+  .head { border-bottom: 1px solid var(--line); padding-bottom: 24px; margin-bottom: 32px; }
+  .head p { margin: 0; }
+  .no { color: var(--accent); }
+  h1 { margin: 10px 0 14px; font-size: clamp(24px, 4vw, 32px); font-weight: 600; }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .stars { font-size: 12px; letter-spacing: 0.1em; color: var(--sub); }
+
+  .hint { margin-top: 32px; }
+  .hint-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font: inherit;
+    font-size: 13px;
+    color: var(--accent);
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+  .hint-btn:hover span { text-decoration: underline; text-underline-offset: 3px; }
+  .hint-area {
+    margin: 12px 0 0;
+    padding: 14px 16px;
+    border-left: 2px solid var(--accent);
+    background: var(--surface);
+    font-size: 14px;
+  }
+
+  .answer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+    margin-top: 32px;
+    padding-top: 32px;
+    border-top: 1px solid var(--line);
+  }
+  .answer-input {
+    font: inherit;
+    font-size: 16px;
+    color: var(--ink);
+    background: var(--canvas);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 9px 20px;
+    min-width: 0;
+    transition: border-color 0.2s;
+  }
+  .answer-input:focus { outline: none; border-color: var(--accent); }
+  .answer-input:disabled { color: var(--sub); background: var(--surface); }
+
+  .result {
+    margin: 16px 0 0;
+    padding: 12px 18px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+  .result.is-correct { color: var(--ok); background: var(--ok-soft); }
+  .result.is-incorrect { color: var(--ng); background: var(--ng-soft); }
+
+  .explanation { margin-top: 28px; padding-top: 4px; }
+  .explanation :global(h2:first-child) { margin-top: 0; }
+
+  .share { margin-top: 24px; }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 56px;
+    font-size: 13px;
+    color: var(--sub);
+    transition: color 0.2s;
+  }
+  .back:hover { color: var(--ink); }
+
+  @media (max-width: 480px) {
+    .answer { grid-template-columns: 1fr; }
+  }
+</style>

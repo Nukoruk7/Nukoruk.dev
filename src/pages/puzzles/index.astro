@@ -1,0 +1,110 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageHead from "../../components/PageHead.astro";
+import Icon from "../../components/Icon.astro";
+import { getCollection } from "astro:content";
+
+const puzzles = (await getCollection("puzzles", ({ data }) => !data.draft)).sort((a, b) => b.data.no - a.data.no);
+const tags = [...new Set(puzzles.flatMap((p) => p.data.tags))];
+const stars = (n: number) => "★".repeat(n) + "☆".repeat(3 - n);
+---
+
+<BaseLayout title="Puzzles" description="ぬこるくの自作謎解き一覧。">
+  <PageHead label={`Puzzles · ${String(puzzles.length).padStart(2, "0")}`} title="Puzzles" lead="自作の謎解き。ひらめき系から暗号まで、気軽に挑戦してください。" />
+
+  <div class="container">
+    {tags.length > 0 && (
+      <div class="filters" role="group" aria-label="タグで絞り込み">
+        <button type="button" class="filter" data-tag="" aria-pressed="true">すべて</button>
+        {tags.map((t) => <button type="button" class="filter" data-tag={t} aria-pressed="false">#{t}</button>)}
+      </div>
+    )}
+
+    <ol class="list" id="puzzle-list">
+      {puzzles.map((p) => (
+        <li data-tags={p.data.tags.join(",")}>
+          <a href={`/puzzles/${p.id}/`} class="row">
+            <span class="no">No.{String(p.data.no).padStart(2, "0")}</span>
+            <span class="body">
+              <span class="title">{p.data.title}</span>
+              <span class="desc">{p.data.description}</span>
+            </span>
+            <span class="meta">
+              <span class="stars" aria-label={`難易度 ${p.data.difficulty}`}>{stars(p.data.difficulty)}</span>
+              {p.data.tags.map((t) => <span class="tag">#{t}</span>)}
+            </span>
+            <span class="arrow"><Icon name="arrow-up-right" size={16} /></span>
+          </a>
+        </li>
+      ))}
+    </ol>
+    <p class="empty" id="puzzle-empty" hidden>該当する謎解きはありません。</p>
+  </div>
+</BaseLayout>
+
+<script>
+  // タグ絞り込み
+  const buttons = document.querySelectorAll<HTMLButtonElement>(".filter");
+  const items = document.querySelectorAll<HTMLLIElement>("#puzzle-list > li");
+  const empty = document.getElementById("puzzle-empty");
+
+  buttons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const tag = btn.dataset.tag ?? "";
+      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      let shown = 0;
+      items.forEach((li) => {
+        const match = tag === "" || (li.dataset.tags ?? "").split(",").includes(tag);
+        li.hidden = !match;
+        if (match) shown++;
+      });
+      if (empty) empty.hidden = shown > 0;
+    });
+  });
+</script>
+
+<style>
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+  .filter {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: var(--sub);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px 14px;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .filter:hover { color: var(--ink); border-color: var(--ink); }
+  .filter[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+
+  .list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .list li { border-bottom: 1px solid var(--line); }
+  .row {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr) auto 24px;
+    gap: 24px;
+    align-items: center;
+    padding-block: 24px;
+  }
+  .no { font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; color: var(--accent); }
+  .body { display: grid; gap: 4px; min-width: 0; }
+  .title { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; font-feature-settings: "palt"; }
+  .desc { font-size: 13px; color: var(--sub); }
+  .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+  .stars { font-size: 12px; letter-spacing: 0.1em; color: var(--sub); }
+  .arrow { color: var(--sub); transition: color 0.2s, transform 0.2s; }
+  .row:hover .arrow { color: var(--accent); transform: translate(2px, -2px); }
+  .row:hover .title { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  .empty { color: var(--sub); padding-block: 24px; margin: 0; }
+
+  @media (max-width: 768px) {
+    .row { grid-template-columns: minmax(0, 1fr) 20px; gap: 8px 12px; padding-block: 20px; }
+    .no { grid-column: 1; }
+    .body { grid-column: 1; }
+    .meta { grid-column: 1; justify-content: flex-start; }
+    .arrow { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
+  }
+</style>

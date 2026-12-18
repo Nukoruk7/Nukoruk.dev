@@ -1,0 +1,13 @@
+---
+import { site } from "../site.config";
+const year = new Date().getFullYear();
+---
+
+<footer class="footer container">
+  <p class="label">© {year} {site.name} / {site.nameEn}</p>
+</footer>
+
+<style>
+  .footer { padding-block: 40px 32px; }
+  p { margin: 0; }
+</style>

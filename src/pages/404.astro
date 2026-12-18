@@ -1,0 +1,9 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHead from "../components/PageHead.astro";
+---
+
+<BaseLayout title="ページが見つかりません">
+  <PageHead label="404" title="Not found" lead="お探しのページは移動したか、削除された可能性があります。" />
+  <div class="container"><a class="btn btn-outline" href="/">トップへ戻る</a></div>
+</BaseLayout>

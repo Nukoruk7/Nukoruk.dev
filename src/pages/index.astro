@@ -1,0 +1,154 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Icon from "../components/Icon.astro";
+import { getCollection } from "astro:content";
+import { site } from "../site.config";
+
+const puzzles = await getCollection("puzzles", ({ data }) => !data.draft);
+
+type Section = { title: string; meta: string; text: string; href: string | null; cta?: string };
+const sections: Section[] = [
+  { title: "Blog", meta: "Journal", text: "日々のことや制作の裏側", href: null },
+  {
+    title: "Puzzles",
+    meta: String(puzzles.length).padStart(2, "0"),
+    text: "自作の謎解き。ひらめき系から暗号まで",
+    href: "/puzzles/",
+    cta: "挑戦する",
+  },
+  { title: "Music", meta: "Music", text: "作った曲を置く予定", href: null },
+];
+---
+
+<BaseLayout>
+  <section class="hero container">
+    <div class="icon">
+      {site.icon ? <img src={site.icon} alt={site.name} width="208" height="208" /> : <span class="label">Icon</span>}
+    </div>
+    <div class="intro">
+      <p class="label">{site.name} · {site.tagline}</p>
+      <h1 class="name">{site.nameEn}<span>.</span></h1>
+      <p class="bio">{site.bio}</p>
+    </div>
+  </section>
+
+  <div class="container">
+    <section class="secs" aria-label="コンテンツ">
+      {sections.map((s) =>
+        s.href ? (
+          <a class="sec" href={s.href}>
+            <div class="sec-t"><h2>{s.title}</h2><span class="num">{s.meta}</span></div>
+            <p>{s.text}</p>
+            <span class="go">{s.cta}<Icon name="arrow-up-right" size={14} /></span>
+          </a>
+        ) : (
+          <div class="sec is-soon">
+            <div class="sec-t"><h2>{s.title}</h2><span class="chip">準備中</span></div>
+            <p>{s.text}</p>
+          </div>
+        ),
+      )}
+    </section>
+
+    <section class="contact" aria-labelledby="contact-title">
+      <h2 id="contact-title" class="label">Contact</h2>
+      <ul>
+        {site.contacts.map((c) => (
+          <li>
+            <Icon name={c.icon} size={14} />
+            {c.href ? <a class="link" href={c.href} target="_blank" rel="noopener noreferrer">{c.label}</a> : <span>{c.label}</span>}
+            {!c.href && <span class="chip">準備中</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  /* --- Hero --- */
+  .hero {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 48px;
+    align-items: center;
+    padding-block: 56px 80px;
+  }
+  .icon {
+    width: 208px;
+    aspect-ratio: 1;
+    border-radius: 22px;
+    background: var(--surface);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  .icon img { width: 100%; height: 100%; object-fit: cover; }
+  .intro p { margin: 0; }
+  .name {
+    font-size: clamp(44px, 9vw, 96px);
+    font-weight: 600;
+    letter-spacing: -0.05em;
+    line-height: 1;
+    margin: 10px 0 24px;
+    font-feature-settings: normal;
+  }
+  .name span { color: var(--accent); }
+  .bio { color: var(--sub); max-width: 32em; }
+
+  /* --- セクション一覧 --- */
+  .secs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid var(--line);
+  }
+  .sec {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+    padding: 26px 24px 34px 0;
+  }
+  .sec + .sec { border-left: 1px solid var(--line); padding-left: 24px; }
+  .sec-t { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .sec h2 { margin: 0; font-size: 22px; font-weight: 600; }
+  .sec p { margin: 0; font-size: 13px; color: var(--sub); }
+  .num { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+  .go {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    font-size: 13px;
+    color: var(--accent);
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.2s;
+  }
+  a.sec:hover .go { border-bottom-color: var(--accent); }
+  .is-soon h2 { color: var(--sub); }
+
+  /* --- Contact --- */
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-top: 48px;
+    padding-block: 22px;
+    border-block: 1px solid var(--line);
+  }
+  .contact h2 { margin: 0; line-height: 1.8; }
+  .contact ul { display: flex; gap: 28px; list-style: none; margin: 0; padding: 0; font-size: 13px; }
+  .contact li { display: flex; align-items: center; gap: 10px; }
+
+  @media (max-width: 768px) {
+    .hero { grid-template-columns: 1fr; gap: 22px; padding-block: 28px 48px; }
+    .icon { width: 128px; border-radius: 16px; }
+    .secs { grid-template-columns: 1fr; }
+    .sec { padding: 22px 0; }
+    .sec + .sec { border-left: 0; border-top: 1px solid var(--line); padding-left: 0; }
+    .contact { flex-direction: column; align-items: flex-start; margin-top: 32px; }
+    .contact ul { flex-direction: column; gap: 8px; }
+  }
+</style>
