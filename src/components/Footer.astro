@@ -1,13 +1,30 @@
 ---
+import Icon from "./Icon.astro";
 import { site } from "../site.config";
 const year = new Date().getFullYear();
 ---
 
 <footer class="footer container">
   <p class="label">© {year} {site.name} / {site.nameEn}</p>
+  <ul class="label">
+    {site.x.url && (
+      <li><a href={site.x.url} target="_blank" rel="noopener noreferrer me"><Icon name="x" size={12} />{site.x.handle ? `@${site.x.handle}` : "X"}</a></li>
+    )}
+    <li><a href="/rss.xml">RSS</a></li>
+  </ul>
 </footer>
 
 <style>
-  .footer { padding-block: 40px 32px; }
+  .footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px 24px;
+    padding-block: 40px 32px;
+  }
   p { margin: 0; }
+  ul { display: flex; gap: 20px; list-style: none; margin: 0; padding: 0; }
+  a { display: inline-flex; align-items: center; gap: 6px; transition: color 0.2s; }
+  a:hover { color: var(--accent); }
 </style>

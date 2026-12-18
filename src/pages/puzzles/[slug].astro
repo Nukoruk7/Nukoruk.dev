@@ -3,6 +3,8 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import Icon from "../../components/Icon.astro";
 import { getCollection, type CollectionEntry } from "astro:content";
 import { seal } from "../../lib/answer";
+import AuthorCard from "../../components/AuthorCard.astro";
+import { site } from "../../site.config";
 
 export async function getStaticPaths() {
   const puzzles = await getCollection("puzzles", ({ data }) => !data.draft);
@@ -25,8 +27,8 @@ const no = String(data.no).padStart(2, "0");
 const stars = "★".repeat(data.difficulty) + "☆".repeat(3 - data.difficulty);
 ---
 
-<BaseLayout title={data.title} description={data.description}>
-  <article class="puzzle container" data-salt={entry.id} data-sealed={JSON.stringify(sealed)} data-title={data.title}>
+<BaseLayout title={data.title} description={data.description} type="article" publishedTime={data.published}>
+  <article class="puzzle container" data-salt={entry.id} data-sealed={JSON.stringify(sealed)} data-title={data.title} data-via={site.x.handle ?? ""}>
     <header class="head">
       <p class="label">Puzzle · <span class="no">No.{no}</span></p>
       <h1>{data.title}</h1>
@@ -59,6 +61,8 @@ const stars = "★".repeat(data.difficulty) + "☆".repeat(3 - data.difficulty);
     <a id="share-button" class="btn btn-outline share" hidden target="_blank" rel="noopener noreferrer">
       <Icon name="x" size={14} />結果をポストする
     </a>
+
+    <AuthorCard />
 
     <a class="back" href="/puzzles/"><Icon name="arrow-left" size={14} />一覧へ戻る</a>
   </article>
@@ -130,6 +134,7 @@ const stars = "★".repeat(data.difficulty) + "☆".repeat(3 - data.difficulty);
       }
       if (share) {
         const params = new URLSearchParams({ text: `「${title}」をクリアした！`, url: location.href });
+        if (root.dataset.via) params.set("via", root.dataset.via);
         share.href = `https://x.com/intent/post?${params}`;
         share.hidden = false;
       }
@@ -210,7 +215,7 @@ const stars = "★".repeat(data.difficulty) + "☆".repeat(3 - data.difficulty);
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    margin-top: 56px;
+    margin-top: 32px;
     font-size: 13px;
     color: var(--sub);
     transition: color 0.2s;

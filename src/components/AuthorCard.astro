@@ -1,0 +1,62 @@
+---
+// 記事、謎解きの末尾に置く作成者欄。X は site.config.ts の x を参照
+import Icon from "./Icon.astro";
+import { site } from "../site.config";
+---
+
+<aside class="author" aria-label="作成者">
+  <div class="avatar">
+    {site.icon ? <img src={site.icon} alt="" width="56" height="56" /> : <span aria-hidden="true">n</span>}
+  </div>
+  <div class="info">
+    <p class="label">Author</p>
+    <p class="name">{site.name}<span>/</span>{site.nameEn}</p>
+    <p class="bio">{site.bio}</p>
+  </div>
+  <div class="x">
+    {site.x.url ? (
+      <a class="btn btn-outline" href={site.x.url} target="_blank" rel="noopener noreferrer me">
+        <Icon name="x" size={14} />{site.x.handle ? `@${site.x.handle}` : "X"}
+      </a>
+    ) : (
+      <span class="x-soon"><Icon name="x" size={14} /><span class="chip">準備中</span></span>
+    )}
+  </div>
+</aside>
+
+<style>
+  .author {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+    gap: 18px;
+    align-items: center;
+    max-width: var(--read);
+    margin-top: 56px;
+    padding-block: 22px;
+    border-block: 1px solid var(--line);
+  }
+  .avatar {
+    width: 56px;
+    aspect-ratio: 1;
+    border-radius: 12px;
+    background: var(--surface);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    font-weight: 600;
+    font-size: 22px;
+    color: var(--sub);
+  }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .info p { margin: 0; }
+  .name { font-weight: 600; font-size: 15px; }
+  .name span { color: var(--sub); font-weight: 400; margin-inline: 0.35em; }
+  .bio { font-size: 13px; color: var(--sub); line-height: 1.7; margin-top: 2px; }
+  .x-soon { display: inline-flex; align-items: center; gap: 8px; color: var(--sub); }
+
+  @media (max-width: 480px) {
+    .author { grid-template-columns: 48px minmax(0, 1fr); gap: 14px; }
+    .avatar { width: 48px; border-radius: 10px; }
+    .x { grid-column: 1 / -1; }
+  }
+</style>

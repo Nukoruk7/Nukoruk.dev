@@ -7,16 +7,25 @@ export type Contact = {
   icon: "x" | "mail";
 };
 
+/** 作成者の X。handle と url が null の間は「準備中」表示 */
+const x = {
+  handle: null as string | null, // 例: "nukoruk"（@ なし）
+  url: null as string | null, // 例: "https://x.com/nukoruk"
+};
+
 export const site = {
+  /** 公開URL（末尾スラッシュなし）。Cloudflare Pages の URL または独自ドメインに合わせて変更 */
+  url: "https://nukoruk.pages.dev",
   name: "ぬこるく",
   nameEn: "nukoruk",
+  x,
   description: "ぬこるく / nukoruk の個人サイト。自作の謎解き、曲、ブログ。",
   tagline: "Puzzles / Music / Writing",
   bio: "謎解きと曲を作っています。ひらめき系から暗号まで、思いついたものを少しずつ置いています。",
   /** public/ 配下の画像パス。null の間はプレースホルダー表示 */
   icon: null as string | null,
   contacts: [
-    { label: "X", href: null, icon: "x" },
+    { label: x.handle ? `@${x.handle}` : "X", href: x.url, icon: "x" },
     { label: "Mail", href: null, icon: "mail" },
   ] satisfies Contact[],
   nav: [

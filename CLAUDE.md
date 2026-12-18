@@ -3,7 +3,7 @@
 ## 1. 概要
 - 自作の謎解き、曲、ブログを載せる個人サイト
 - デザインの基準は `DESIGN.md`。色、書体、余白、部品はここに従う
-- ホスティングは Cloudflare Pages（ビルド: `npm run build`、出力: `dist/`）
+- ホスティングは Cloudflare Pages（ビルド: `npm run build`、出力: `dist/`）。手順は `docs/DEPLOY.md`
 
 ## 2. 技術スタック
 - Astro（静的出力）、TypeScript、素のCSS
@@ -13,19 +13,23 @@
 ## 3. ディレクトリ構成
 ```
 src/
-├─ site.config.ts          名前、bio、アイコン、連絡先、ナビ
+├─ site.config.ts          公開URL、名前、bio、アイコン、作成者の X、連絡先、ナビ
 ├─ content.config.ts       コンテンツのスキーマ
 ├─ content/puzzles/*.md    謎解き
 ├─ content/blog/*.md       ブログ記事
 ├─ layouts/BaseLayout.astro
-├─ components/             Header, Footer, PageHead, ComingSoon, Icon
+├─ components/             Header, Footer, PageHead, ComingSoon, AuthorCard, Icon
 ├─ lib/answer.ts           正誤判定と解説の暗号化（ビルド時とブラウザで共用）
 ├─ lib/content.ts          記事、謎解き、Newest の取得と日付整形
-├─ pages/                  ルーティング
+├─ pages/                  ルーティング（rss.xml.ts で記事と謎解きの RSS）
 └─ styles/global.css       トークン、基本設定、共通部品、本文(.prose)
 public/
 ├─ _redirects              旧URLの転送（Cloudflare Pages）
+├─ _headers                セキュリティヘッダー、キャッシュ
+├─ og.png                  OGP 画像（`npm run og` で再生成）
 └─ favicon.svg
+scripts/og-image.mjs       OGP 画像の生成
+docs/DEPLOY.md             Cloudflare Pages の公開手順
 ```
 
 ## 4. 謎解きの追加
@@ -54,12 +58,15 @@ public/
 - コンポーネント固有のスタイルは `.astro` 内の `<style>`（スコープ付き）。共通部品は `global.css` にセクション分けして追加
 - ブレークポイント: 1024px（記事の目次）、768px（ページ）、480px（フォームなど細部）
 - 準備中の項目はリンクにせず `.chip` で「準備中」と表示
-- サイト名、bio、連絡先は `site.config.ts` のみを編集
+- サイト名、bio、作成者の X、連絡先は `site.config.ts` のみを編集
+- X は `x.handle` と `x.url` を設定すると、トップの連絡先、作成者欄、フッター、シェア文(via)、twitter:creator に反映
+- 記事と謎解きの末尾には `AuthorCard` を置く
 
 ## 7. コマンド
 - `npm run dev` 開発サーバー
 - `npm run build` ビルド
 - `npm run preview` ビルド結果の確認
+- `npm run og` OGP 画像の再生成
 
 ## 8. Git 運用
 - 作業ブランチ: `develop`。作業中の push は develop へ
