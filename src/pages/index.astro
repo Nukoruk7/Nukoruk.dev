@@ -1,14 +1,16 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Icon from "../components/Icon.astro";
-import { getCollection } from "astro:content";
 import { site } from "../site.config";
+import { formatDate, getNewest, getPosts, getPuzzles } from "../lib/content";
 
-const puzzles = await getCollection("puzzles", ({ data }) => !data.draft);
+const [posts, puzzles, newest] = await Promise.all([getPosts(), getPuzzles(), getNewest(5)]);
 
 type Section = { title: string; meta: string; text: string; href: string | null; cta?: string };
 const sections: Section[] = [
-  { title: "Blog", meta: "Journal", text: "日々のことや制作の裏側", href: null },
+  posts.length > 0
+    ? { title: "Blog", meta: String(posts.length).padStart(2, "0"), text: "日々のことや制作の裏側", href: "/blog/", cta: "記事を読む" }
+    : { title: "Blog", meta: "Journal", text: "日々のことや制作の裏側", href: null },
   {
     title: "Puzzles",
     meta: String(puzzles.length).padStart(2, "0"),
@@ -33,6 +35,24 @@ const sections: Section[] = [
   </section>
 
   <div class="container">
+    {newest.length > 0 && (
+      <section class="newest" aria-labelledby="newest-title">
+        <h2 id="newest-title" class="label">Newest</h2>
+        <ol>
+          {newest.map((n) => (
+            <li>
+              <a href={n.href}>
+                <time datetime={n.date.toISOString()}>{formatDate(n.date)}</time>
+                <span class="kind">{n.kind}</span>
+                <span class="n-title">{n.title}</span>
+                <span class="n-arrow"><Icon name="arrow-up-right" size={14} /></span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
+
     <section class="secs" aria-label="コンテンツ">
       {sections.map((s) =>
         s.href ? (
@@ -96,6 +116,31 @@ const sections: Section[] = [
   .name span { color: var(--accent); }
   .bio { color: var(--sub); max-width: 32em; }
 
+  /* --- Newest --- */
+  .newest {
+    display: grid;
+    grid-template-columns: 160px minmax(0, 1fr);
+    gap: 0 24px;
+    border-top: 1px solid var(--line);
+    margin-bottom: 72px;
+  }
+  .newest h2 { margin: 0; padding-top: 18px; line-height: 1.8; }
+  .newest ol { list-style: none; margin: 0; padding: 0; }
+  .newest li + li { border-top: 1px solid var(--line); }
+  .newest a {
+    display: grid;
+    grid-template-columns: 96px 64px minmax(0, 1fr) 16px;
+    gap: 16px;
+    align-items: baseline;
+    padding-block: 16px;
+  }
+  .newest time { font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; color: var(--sub); font-variant-numeric: tabular-nums; }
+  .kind { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+  .n-title { font-size: 15px; font-feature-settings: "palt"; }
+  .n-arrow { color: var(--sub); align-self: center; transition: color 0.2s, transform 0.2s; }
+  .newest a:hover .n-title { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  .newest a:hover .n-arrow { color: var(--accent); transform: translate(2px, -2px); }
+
   /* --- セクション一覧 --- */
   .secs {
     display: grid;
@@ -145,6 +190,13 @@ const sections: Section[] = [
   @media (max-width: 768px) {
     .hero { grid-template-columns: 1fr; gap: 22px; padding-block: 28px 48px; }
     .icon { width: 128px; border-radius: 16px; }
+    .newest { grid-template-columns: 1fr; margin-bottom: 48px; }
+    .newest h2 { padding-top: 14px; }
+    .newest a { grid-template-columns: auto minmax(0, 1fr) 16px; gap: 2px 12px; padding-block: 14px; }
+    .newest time { grid-column: 1; grid-row: 1; }
+    .kind { grid-column: 2; grid-row: 1; }
+    .n-title { grid-column: 1 / 3; grid-row: 2; }
+    .n-arrow { grid-column: 3; grid-row: 1 / span 2; }
     .secs { grid-template-columns: 1fr; }
     .sec { padding: 22px 0; }
     .sec + .sec { border-left: 0; border-top: 1px solid var(--line); padding-left: 0; }

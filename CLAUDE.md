@@ -16,9 +16,11 @@ src/
 ├─ site.config.ts          名前、bio、アイコン、連絡先、ナビ
 ├─ content.config.ts       コンテンツのスキーマ
 ├─ content/puzzles/*.md    謎解き
+├─ content/blog/*.md       ブログ記事
 ├─ layouts/BaseLayout.astro
 ├─ components/             Header, Footer, PageHead, ComingSoon, Icon
 ├─ lib/answer.ts           正誤判定と解説の暗号化（ビルド時とブラウザで共用）
+├─ lib/content.ts          記事、謎解き、Newest の取得と日付整形
 ├─ pages/                  ルーティング
 └─ styles/global.css       トークン、基本設定、共通部品、本文(.prose)
 public/
@@ -38,20 +40,27 @@ public/
 - 不正解時は再挑戦可。正解時に入力欄とボタンを無効化
 - Enter キーは form の submit で処理
 
-## 5. コーディング規約
+## 5. ブログ記事の追加
+- `src/content/blog/<slug>.md` を作成。URL は `/blog/<slug>/`
+- フロントマター: `title`, `description`, `published`, `updated`(任意), `tags`, `draft`
+- `##` と `###` の見出しが2つ以上あると目次を自動表示
+- コードブロックは言語名を付けると自動でハイライト（Shiki、ライト/ダーク切替）
+- トップの Newest には記事と謎解きが日付順で最大5件並ぶ（記事は `updated` を優先）
+
+## 6. コーディング規約
 - 色はトークン（`var(--accent)` など）のみ。リテラルの色指定禁止
 - 瑠璃（`--accent`）の使用箇所は DESIGN.md の範囲に限定
 - ダークモードは `prefers-color-scheme` で対応。新しいトークンには両方の値を定義
 - コンポーネント固有のスタイルは `.astro` 内の `<style>`（スコープ付き）。共通部品は `global.css` にセクション分けして追加
-- ブレークポイント: 768px（ページ）、480px（フォームなど細部）
+- ブレークポイント: 1024px（記事の目次）、768px（ページ）、480px（フォームなど細部）
 - 準備中の項目はリンクにせず `.chip` で「準備中」と表示
 - サイト名、bio、連絡先は `site.config.ts` のみを編集
 
-## 6. コマンド
+## 7. コマンド
 - `npm run dev` 開発サーバー
 - `npm run build` ビルド
 - `npm run preview` ビルド結果の確認
 
-## 7. Git 運用
+## 8. Git 運用
 - 作業ブランチ: `develop`。作業中の push は develop へ
 - Phase 完了ごとに `develop` を `main` へ push（このリポジトリに限り main への push を許可。グローバル CLAUDE.md の禁止規定より優先）

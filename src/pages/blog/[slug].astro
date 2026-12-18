@@ -1,0 +1,150 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Icon from "../../components/Icon.astro";
+import { render } from "astro:content";
+import { formatDate, getPosts, type Post } from "../../lib/content";
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  // posts は新しい順。newer = 1つ前, older = 1つ後
+  return posts.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: { entry, newer: posts[i - 1], older: posts[i + 1] },
+  }));
+}
+
+interface Props {
+  entry: Post;
+  newer?: Post;
+  older?: Post;
+}
+const { entry, newer, older } = Astro.props;
+const { data } = entry;
+const { Content, headings } = await render(entry);
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+<BaseLayout title={data.title} description={data.description}>
+  <article class="post container">
+    <header class="head">
+      <p class="label">
+        Journal · <time datetime={data.published.toISOString()}>{formatDate(data.published)}</time>
+        {data.updated && <span> · 更新 <time datetime={data.updated.toISOString()}>{formatDate(data.updated)}</time></span>}
+      </p>
+      <h1>{data.title}</h1>
+      {data.tags.length > 0 && (
+        <div class="tags">{data.tags.map((t) => <a class="tag" href={`/blog/?tag=${encodeURIComponent(t)}`}>#{t}</a>)}</div>
+      )}
+    </header>
+
+    <div class="layout">
+      {toc.length >= 2 && (
+        <aside class="toc">
+          <details open>
+            <summary class="label">Contents</summary>
+            <ol>
+              {toc.map((h) => (
+                <li class={`d${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>
+              ))}
+            </ol>
+          </details>
+        </aside>
+      )}
+      <div class="prose body">
+        <Content />
+      </div>
+    </div>
+
+    <nav class="pager" aria-label="前後の記事">
+      {older ? (
+        <a class="prev" href={`/blog/${older.id}/`}><span class="label">Older</span><span>{older.data.title}</span></a>
+      ) : <span />}
+      {newer ? (
+        <a class="next" href={`/blog/${newer.id}/`}><span class="label">Newer</span><span>{newer.data.title}</span></a>
+      ) : <span />}
+    </nav>
+
+    <a class="back" href="/blog/"><Icon name="arrow-left" size={14} />一覧へ戻る</a>
+  </article>
+</BaseLayout>
+
+<script>
+  // 狭い画面では目次を閉じた状態で表示
+  const details = document.querySelector<HTMLDetailsElement>(".toc details");
+  if (details && window.matchMedia("(max-width: 1024px)").matches) details.open = false;
+</script>
+
+<style>
+  .post { padding-block: 40px 24px; }
+  .head {
+    max-width: var(--read);
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 24px;
+    margin-bottom: 40px;
+  }
+  .head p { margin: 0; }
+  h1 { margin: 10px 0 14px; font-size: clamp(26px, 4vw, 36px); font-weight: 600; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag:hover { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+
+  /* 本文 + 目次（PCは本文の右に固定表示） */
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, var(--read)) 220px;
+    gap: 64px;
+    align-items: start;
+  }
+  .body { grid-column: 1; grid-row: 1; }
+  .toc {
+    grid-column: 2;
+    grid-row: 1;
+    position: sticky;
+    top: calc(env(safe-area-inset-top, 0px) + 24px);
+    font-size: 13px;
+  }
+  .toc summary { cursor: pointer; list-style: none; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .toc summary::-webkit-details-marker { display: none; }
+  .toc ol { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+  .toc a { color: var(--sub); line-height: 1.6; display: block; transition: color 0.2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc .d3 { padding-left: 1em; font-size: 12px; }
+
+  .body :global(h2), .body :global(h3) { scroll-margin-top: 24px; }
+
+  .pager {
+    max-width: var(--read);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 64px;
+    border-top: 1px solid var(--line);
+    padding-top: 24px;
+  }
+  .pager a { display: grid; gap: 4px; font-size: 14px; }
+  .pager a span:last-child { font-feature-settings: "palt"; }
+  .pager a:hover span:last-child { color: var(--accent); }
+  .next { text-align: right; }
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 40px;
+    font-size: 13px;
+    color: var(--sub);
+    transition: color 0.2s;
+  }
+  .back:hover { color: var(--ink); }
+
+  @media (max-width: 1024px) {
+    .layout { grid-template-columns: minmax(0, 1fr); gap: 0; max-width: var(--read); }
+    .toc { grid-column: 1; grid-row: 1; position: static; margin-bottom: 32px; }
+    .body { grid-row: 2; }
+    .toc summary::after { content: " +"; }
+    .toc details[open] summary::after { content: " −"; }
+  }
+  @media (max-width: 480px) {
+    .pager { grid-template-columns: 1fr; }
+    .next { text-align: left; }
+  }
+</style>

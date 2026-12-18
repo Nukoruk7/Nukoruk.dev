@@ -5,4 +5,11 @@ import { defineConfig } from "astro/config";
 export default defineConfig({
   trailingSlash: "ignore",
   build: { format: "directory" },
+  markdown: {
+    // コードハイライト: OS のテーマに合わせて切替（CSS は global.css の「コード」節）
+    shikiConfig: {
+      themes: { light: "github-light", dark: "github-dark" },
+      wrap: false,
+    },
+  },
 });

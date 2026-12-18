@@ -20,4 +20,17 @@ const puzzles = defineCollection({
   }),
 });
 
-export const collections = { puzzles };
+// ブログ: 本文の見出し(##, ###)から目次を自動生成
+const blog = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./src/content/blog" }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    published: z.coerce.date(),
+    updated: z.coerce.date().optional(),
+    tags: z.array(z.string()).default([]),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { puzzles, blog };
