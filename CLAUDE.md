@@ -31,6 +31,8 @@ public/
 └─ favicon.svg
 scripts/og-image.mjs       OGP 画像の生成
 docs/DEPLOY.md             Cloudflare Pages の公開手順
+README.md                  公開用の説明（GitHub で誰でも見られる）
+README.private.md          作者専用の運用メモ（.gitignore 対象、コミットしない）
 ```
 
 ## 4. 謎解きの追加
@@ -77,5 +79,7 @@ docs/DEPLOY.md             Cloudflare Pages の公開手順
 - `npm run og` OGP 画像の再生成
 
 ## 9. Git 運用
+- コミットメッセージは一文の概要のみ（例: `Phase 4: 横幅拡張、検索、解答済み記録を追加`）。箇条書きの本文は書かない
+- 更新手順や書き方の説明は README.private.md に追記し、README.md には載せない
 - 作業ブランチ: `develop`。作業中の push は develop へ
 - Phase 完了ごとに `develop` を `main` へ push（このリポジトリに限り main への push を許可。グローバル CLAUDE.md の禁止規定より優先）
