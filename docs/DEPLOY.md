@@ -27,26 +27,7 @@ main への push で本番が自動更新される仕組みは、Cloudflare Page
 - **Settings → Build → Branch control** の **Production branch** が `main`、自動デプロイが有効になっていること
 - push 後、プロジェクトの **Deployments** に新しいビルドが表示され、Success になれば反映済み
 
-## 2. 公開URLの反映
-- project name が `nukoruk` 以外になった場合、または独自ドメインを使う場合は `src/site.config.ts` の `url` を実際のURLに変更して push
-- `url` は OGP、canonical、RSS、サイトマップに使われる
-
-## 3. プレビュー環境
-- **Settings → Build → Branch control** の **Preview branch** で **Custom branches** を選び、`develop` を対象に設定
-- develop への push ごとに `https://develop.nukoruk.pages.dev` で確認できる
-
-## 4. 独自ドメイン（任意）
-1. プロジェクト → **Custom domains** → **Set up a custom domain**
-2. ドメインを入力し、案内どおりに DNS を設定（Cloudflare でドメインを管理している場合は自動）
-3. `src/site.config.ts` の `url` を独自ドメインに変更
-
-## 5. コメント欄（giscus、任意）
-1. GitHub のリポジトリ設定 → **General → Features** で **Discussions** を有効化（リポジトリは公開が必要）
-2. https://github.com/apps/giscus から giscus アプリをリポジトリにインストール
-3. https://giscus.app/ja でリポジトリ名を入力し、カテゴリ（例: Announcements）を選択
-4. 表示された `data-repo`、`data-repo-id`、`data-category`、`data-category-id` を `src/site.config.ts` の `comments` に設定
-
-## 6. 公開後の確認
+## ２. 公開後の確認
 - [ ] トップ、Blog、Puzzles、Music が表示される
 - [ ] `/quiz/quiz1.html` が `/puzzles/symbols/` に転送される
 - [ ] 謎解きで正解すると解説が表示される（HTTPS 必須の暗号 API を使用）
