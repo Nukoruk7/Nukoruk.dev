@@ -1,9 +1,12 @@
 # Cloudflare Pages 公開手順
 
-## 1. プロジェクト作成（初回のみ）
-1. Cloudflare ダッシュボード → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**
-2. GitHub 連携を許可し、リポジトリ `Nukoruk7/Projects` を選択
-3. ビルド設定
+main への push で本番が自動更新される仕組みは、Cloudflare Pages の Git 連携（GitHub 連携）で実現する。リポジトリ側に追加の設定やコードは不要で、下記の初回設定のみで有効になる。
+
+## 1. プロジェクト作成と自動デプロイの有効化（初回のみ）
+1. Cloudflare ダッシュボード → **Workers & Pages** → **Create application**
+2. 画面下部の **Get started**（または **Continue to Pages**）→ **Import an existing Git repository**
+3. **GitHub** を選択して連携を許可し、リポジトリ `Nukoruk7/Projects` を選択 → **Begin setup**
+4. **Set up builds and deployments** でビルド設定を入力
 
 | 項目 | 値 |
 |---|---|
@@ -14,15 +17,22 @@
 | Build output directory | `dist` |
 | Root directory | 空欄 |
 
-4. **Save and Deploy**
+5. **Save and Deploy**。初回ビルドが走り、完了すると公開
 - Node のバージョンはリポジトリ直下の `.node-version`（24）から自動で読み込まれる
+- 以降は main に push するたびに自動でビルドと公開が行われる
+- 注意: 最初に **Direct Upload**（手動アップロード）で作ったプロジェクトは、後から Git 連携に切り替えられない。必ず **Import an existing Git repository** から作る
+- 補足: Cloudflare は新規の Git 連携プロジェクトに Workers Builds も推奨している。本サイトは `_redirects`、`_headers` を含め Pages 前提の構成のため、Pages を使う
+
+### 自動デプロイの確認
+- **Settings → Build → Branch control** の **Production branch** が `main`、自動デプロイが有効になっていること
+- push 後、プロジェクトの **Deployments** に新しいビルドが表示され、Success になれば反映済み
 
 ## 2. 公開URLの反映
 - project name が `nukoruk` 以外になった場合、または独自ドメインを使う場合は `src/site.config.ts` の `url` を実際のURLに変更して push
 - `url` は OGP、canonical、RSS、サイトマップに使われる
 
 ## 3. プレビュー環境
-- **Settings → Builds & deployments → Preview branches** で `develop` を対象に設定
+- **Settings → Build → Branch control** の **Preview branch** で **Custom branches** を選び、`develop` を対象に設定
 - develop への push ごとに `https://develop.nukoruk.pages.dev` で確認できる
 
 ## 4. 独自ドメイン（任意）
