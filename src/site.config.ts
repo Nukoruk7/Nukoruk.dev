@@ -27,8 +27,16 @@ export const site = {
    * 設定値は https://giscus.app/ja で取得（docs/DEPLOY.md 参照）
    */
   comments: null as null | { repo: `${string}/${string}`; repoId: string; category: string; categoryId: string },
-  /** public/ 配下の画像パス。null の間はプレースホルダー表示 */
-  icon: null as string | null,
+  /**
+   * アイコン（作者の分身: メガネの子）。null の間はプレースホルダー表示
+   * 元画像を差し替えたら `npm run images` で再生成
+   */
+  icon: {
+    large: "/images/opt/icon-512.webp", // トップ
+    small: "/images/opt/icon-112.webp", // 作成者欄
+  } as { large: string; small: string } | null,
+  /** 画面右側に薄く表示する立ち絵。null で非表示 */
+  standing: null as string | null, // 使用時は "/images/opt/standing.webp"
   contacts: [
     { label: x.handle ? `@${x.handle}` : "X", href: x.url, icon: "x" },
     { label: "Mail", href: null, icon: "mail" },

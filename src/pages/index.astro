@@ -25,7 +25,7 @@ const sections: Section[] = [
 <BaseLayout>
   <section class="hero container">
     <div class="icon">
-      {site.icon ? <img src={site.icon} alt={site.name} width="208" height="208" /> : <span class="label">Icon</span>}
+      {site.icon ? <img src={site.icon.large} alt={`${site.name}のアイコン`} width="256" height="256" fetchpriority="high" /> : <span class="label">Icon</span>}
     </div>
     <div class="intro">
       <p class="label">{site.name} · {site.tagline}</p>
@@ -95,9 +95,9 @@ const sections: Section[] = [
     padding-block: 56px 80px;
   }
   .icon {
-    width: 208px;
+    width: 256px;
     aspect-ratio: 1;
-    border-radius: 22px;
+    border-radius: 50%;
     background: var(--surface);
     display: grid;
     place-items: center;
@@ -189,7 +189,7 @@ const sections: Section[] = [
 
   @media (max-width: 768px) {
     .hero { grid-template-columns: 1fr; gap: 22px; padding-block: 28px 48px; }
-    .icon { width: 128px; border-radius: 16px; }
+    .icon { width: 152px; }
     .newest { grid-template-columns: 1fr; margin-bottom: 48px; }
     .newest h2 { padding-top: 14px; }
     .newest a { grid-template-columns: auto minmax(0, 1fr) 16px; gap: 2px 12px; padding-block: 14px; }

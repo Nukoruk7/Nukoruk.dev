@@ -29,7 +29,14 @@ const ogImage = new URL(image, site.url).href;
     <meta name="description" content={description} />
     <meta name="color-scheme" content="light dark" />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {site.icon ? (
+      <>
+        <link rel="icon" href="/images/opt/favicon-64.png" type="image/png" sizes="64x64" />
+        <link rel="apple-touch-icon" href="/images/opt/apple-touch-icon.png" />
+      </>
+    ) : (
+      <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    )}
     <link rel="alternate" type="application/rss+xml" title={siteName} href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
@@ -55,6 +62,9 @@ const ogImage = new URL(image, site.url).href;
     />
   </head>
   <body>
+    {site.standing && (
+      <img class="standing" src={site.standing} alt="" aria-hidden="true" width="368" height="1400" decoding="async" fetchpriority="low" />
+    )}
     <Header />
     <main>
       <slot />

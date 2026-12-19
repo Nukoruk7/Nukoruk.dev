@@ -221,3 +221,28 @@ h1, h2, h3, h4 {
     background-color: var(--shiki-dark-bg) !important;
   }
 }
+
+/* --- 立ち絵（画面右側の背景装飾） --- */
+:root { --standing-opacity: 0.16; }
+@media (prefers-color-scheme: dark) { :root { --standing-opacity: 0.12; } }
+
+.standing {
+  position: fixed;
+  right: max(0px, env(safe-area-inset-right, 0px));
+  bottom: 0;
+  height: min(90vh, 1100px);
+  width: auto;
+  max-width: none;
+  opacity: var(--standing-opacity);
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+body > header, body > main, body > footer { position: relative; z-index: 1; }
+
+@media (max-width: 768px) {
+  .standing { display: none; }
+}
+@media print {
+  .standing { display: none; }
+}

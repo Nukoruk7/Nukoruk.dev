@@ -28,8 +28,11 @@ public/
 ├─ _redirects              旧URLの転送（Cloudflare Pages）
 ├─ _headers                セキュリティヘッダー、キャッシュ
 ├─ og.png                  OGP 画像（`npm run og` で再生成）
+├─ images/*.png            キャラクターの元画像（大きいので直接は表示しない）
+├─ images/opt/             最適化済みの画像（`npm run images` で再生成）
 └─ favicon.svg
 scripts/og-image.mjs       OGP 画像の生成
+scripts/optimize-images.mjs  アイコン、ファビコン、立ち絵の WebP 化と縮小
 docs/DEPLOY.md             Cloudflare Pages の公開手順
 README.md                  公開用の説明（GitHub で誰でも見られる）
 README.private.md          作者専用の運用メモ（.gitignore 対象、コミットしない）
@@ -71,12 +74,15 @@ README.private.md          作者専用の運用メモ（.gitignore 対象、コ
 - サイト名、bio、作成者の X、連絡先は `site.config.ts` のみを編集
 - X は `x.handle` と `x.url` を設定すると、トップの連絡先、作成者欄、フッター、シェア文(via)、twitter:creator に反映
 - 記事と謎解きの末尾には `AuthorCard` を置く
+- キャラクター: メガネの子（glasses-girl）は作者の分身。よつは（yotsuha）は作者とは別のキャラクター。作者を表す箇所にはメガネの子だけを使う
+- 画像は `public/images/opt/` の最適化済みファイルを参照し、元の PNG は直接使わない
 
 ## 8. コマンド
 - `npm run dev` 開発サーバー
 - `npm run build` ビルドと検索索引の生成
 - `npm run preview` ビルド結果の確認
 - `npm run og` OGP 画像の再生成
+- `npm run images` キャラクター画像の最適化
 
 ## 9. Git 運用
 - コミットメッセージは一文の概要のみ（例: `Phase 4: 横幅拡張、検索、解答済み記録を追加`）。箇条書きの本文は書かない

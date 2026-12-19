@@ -6,7 +6,7 @@ import { site } from "../site.config";
 
 <aside class="author" aria-label="作成者">
   <div class="avatar">
-    {site.icon ? <img src={site.icon} alt="" width="56" height="56" /> : <span aria-hidden="true">n</span>}
+    {site.icon ? <img src={site.icon.small} alt="" width="56" height="56" loading="lazy" decoding="async" /> : <span aria-hidden="true">n</span>}
   </div>
   <div class="info">
     <p class="label">Author</p>
@@ -38,7 +38,7 @@ import { site } from "../site.config";
   .avatar {
     width: 56px;
     aspect-ratio: 1;
-    border-radius: 12px;
+    border-radius: 50%;
     background: var(--surface);
     display: grid;
     place-items: center;
@@ -56,7 +56,7 @@ import { site } from "../site.config";
 
   @media (max-width: 480px) {
     .author { grid-template-columns: 48px minmax(0, 1fr); gap: 14px; }
-    .avatar { width: 48px; border-radius: 10px; }
+    .avatar { width: 48px; }
     .x { grid-column: 1 / -1; }
   }
 </style>
