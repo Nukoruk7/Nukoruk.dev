@@ -3,6 +3,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import Icon from "../../components/Icon.astro";
 import { getCollection, type CollectionEntry } from "astro:content";
 import { seal } from "../../lib/answer";
+import { resolvePuzzleImages } from "../../lib/puzzle-images";
 import AuthorCard from "../../components/AuthorCard.astro";
 import { site } from "../../site.config";
 
@@ -17,8 +18,8 @@ interface Props {
 const { entry } = Astro.props;
 const { data } = entry;
 
-// 本文を「## 解説」で分割。解説は正解から導いた鍵で暗号化して埋め込む
-const html = entry.rendered?.html ?? "";
+// フォルダ内の画像を最適化済みの <img> に置換し、「## 解説」で分割。解説は正解から導いた鍵で暗号化して埋め込む
+const html = await resolvePuzzleImages(entry.rendered?.html ?? "", entry.filePath);
 const [question, explanationBody = ""] = html.split(/<h2[^>]*>\s*解説\s*<\/h2>/);
 const explanation = explanationBody.trim() ? `<h2>解説</h2>${explanationBody}` : "";
 const sealed = await seal(entry.id, data.answers, explanation);

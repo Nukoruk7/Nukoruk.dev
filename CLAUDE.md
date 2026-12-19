@@ -15,13 +15,14 @@
 src/
 ├─ site.config.ts          公開URL、名前、bio、アイコン、作成者の X、連絡先、ナビ
 ├─ content.config.ts       コンテンツのスキーマ
-├─ content/puzzles/*.md    謎解き
+├─ content/puzzles/<slug>/ 謎解き（1問1フォルダ: index.md + 画像）
 ├─ content/blog/*.md       ブログ記事
 ├─ layouts/BaseLayout.astro
 ├─ components/             Header, Footer, PageHead, ComingSoon, AuthorCard, Comments, Icon
 ├─ lib/answer.ts           正誤判定と解説の暗号化（ビルド時とブラウザで共用）
 ├─ lib/content.ts          記事、謎解き、Newest の取得と日付整形
 ├─ lib/solved.ts           解答済みの記録（localStorage）
+├─ lib/puzzle-images.ts    謎解きフォルダ内の画像を WebP 化して差し込み
 ├─ pages/                  ルーティング（rss.xml.ts で RSS、search.astro で検索）
 └─ styles/global.css       トークン、基本設定、共通部品、本文(.prose)
 public/
@@ -39,7 +40,9 @@ README.private.md          作者専用の運用メモ（.gitignore 対象、コ
 ```
 
 ## 4. 謎解きの追加
-- `src/content/puzzles/<slug>.md` を作成。slug がURL `/puzzles/<slug>/` になる
+- `src/content/puzzles/<slug>/index.md` を作成。フォルダ名がURL `/puzzles/<slug>/` になる
+- 画像は同じフォルダに置き、`![説明](./figure.png)` で参照（png, jpg, webp, avif）。ビルド時に WebP 化、幅1280pxに縮小
+- 画像の説明文（alt）に答えのヒントを書かない（読み上げと検索の対象）
 - フロントマター: `no`, `title`, `description`, `difficulty`(1〜3), `tags`, `answers`, `hint`, `placeholder`, `published`, `draft`
 - 本文 = 問題文。`## 解説` 以降は解説として扱う
 - 図や記号の中央表示は `<p class="figure">…</p>`
