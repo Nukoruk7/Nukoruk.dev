@@ -9,8 +9,8 @@ export type Contact = {
 
 /** 作成者の X。handle と url が null の間は「準備中」表示 */
 const x = {
-  handle: null as string | null, // 例: "nukoruk"（@ なし）
-  url: null as string | null, // 例: "https://x.com/nukoruk"
+  handle: "ChlopHy_0" as string | null, // @ なし
+  url: "https://x.com/ChlopHy_0" as string | null,
 };
 
 export const site = {
