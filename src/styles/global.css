@@ -20,8 +20,8 @@
   --sans: "Inter", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
 
-  --gutter: 32px;
-  --max: 1120px;
+  --gutter: clamp(24px, 4vw, 64px);
+  --max: 1440px;
   --read: 40em;
 
   color-scheme: light;
@@ -88,12 +88,11 @@ h1, h2, h3, h4 {
 }
 
 /* --- 共通ユーティリティ --- */
-/* 左寄せ配置: 画面の余白を左 25% / 右 75% で配分。全ページで左端を揃える */
+/* 中央配置。最大幅 1440px まで横に広げ、余白は画面幅に比例 */
 .container {
   width: 100%;
   max-width: var(--max);
-  margin-left: max(0px, calc((100% - var(--max)) * 0.25));
-  margin-right: auto;
+  margin-inline: auto;
   padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px)) max(var(--gutter), env(safe-area-inset-right, 0px));
 }
 

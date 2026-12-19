@@ -1,0 +1,139 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHead from "../components/PageHead.astro";
+---
+
+<BaseLayout title="Search" description="ブログと謎解きを検索。">
+  <PageHead label="Search" title="Search" />
+
+  <div class="container">
+    <form class="search-form" id="search-form" role="search">
+      <label for="search-input" class="sr-only">キーワード</label>
+      <input type="search" id="search-input" class="search-input" placeholder="キーワードを入力" autocomplete="off" enterkeyhint="search" />
+    </form>
+    <p class="status label" id="search-status" aria-live="polite"></p>
+    <ol class="results" id="search-results"></ol>
+  </div>
+</BaseLayout>
+
+<script>
+  // Pagefind の JS API で検索。インデックスは `npm run build` 時に dist/pagefind/ へ生成される
+  type Result = { url: string; excerpt: string; meta: { title?: string; kind?: string } };
+  type Pagefind = {
+    init: () => Promise<void>;
+    debouncedSearch: (q: string, opts?: object, ms?: number) => Promise<{ results: { data: () => Promise<Result> }[] } | null>;
+  };
+
+  const form = document.getElementById("search-form") as HTMLFormElement;
+  const input = document.getElementById("search-input") as HTMLInputElement;
+  const status = document.getElementById("search-status") as HTMLElement;
+  const list = document.getElementById("search-results") as HTMLOListElement;
+
+  let pagefind: Pagefind | null = null;
+  async function load(): Promise<void> {
+    try {
+      const path = "/pagefind/pagefind.js";
+      const mod = (await import(/* @vite-ignore */ path)) as Pagefind;
+      await mod.init();
+      pagefind = mod;
+    } catch {
+      status.textContent = "検索インデックスはビルド後に利用できます";
+      input.disabled = true;
+    }
+  }
+
+  function render(results: Result[], q: string) {
+    list.replaceChildren();
+    status.textContent = q ? `${results.length} results` : "";
+    for (const r of results) {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = r.url;
+      a.className = "row";
+
+      const kind = document.createElement("span");
+      kind.className = "kind";
+      kind.textContent = r.meta.kind ?? "";
+
+      const body = document.createElement("span");
+      body.className = "body";
+      const title = document.createElement("span");
+      title.className = "title";
+      title.textContent = r.meta.title ?? r.url;
+      const excerpt = document.createElement("span");
+      excerpt.className = "excerpt";
+      excerpt.innerHTML = r.excerpt; // Pagefind が生成する抜粋（自サイトの本文 + <mark>）
+      body.append(title, excerpt);
+
+      a.append(kind, body);
+      li.append(a);
+      list.append(li);
+    }
+  }
+
+  async function run(q: string) {
+    if (!pagefind) return;
+    const query = q.trim();
+    if (!query) return render([], "");
+    const search = await pagefind.debouncedSearch(query, {}, 250);
+    if (search === null) return; // 後続の入力で置き換え
+    const data = await Promise.all(search.results.slice(0, 20).map((r) => r.data()));
+    render(data, query);
+  }
+
+  input.addEventListener("input", () => {
+    const url = new URL(location.href);
+    if (input.value) url.searchParams.set("q", input.value);
+    else url.searchParams.delete("q");
+    history.replaceState(null, "", url);
+    run(input.value);
+  });
+  form.addEventListener("submit", (e) => e.preventDefault());
+
+  load().then(() => {
+    const initial = new URLSearchParams(location.search).get("q");
+    if (initial) {
+      input.value = initial;
+      run(initial);
+    }
+    if (!input.disabled) input.focus();
+  });
+</script>
+
+<style>
+  .search-form { max-width: 40em; }
+  .search-input {
+    width: 100%;
+    font: inherit;
+    font-size: 18px;
+    color: var(--ink);
+    background: var(--canvas);
+    border: 0;
+    border-bottom: 1px solid var(--ink);
+    border-radius: 0;
+    padding: 10px 0;
+    transition: border-color 0.2s;
+  }
+  .search-input:focus { outline: none; border-bottom-color: var(--accent); }
+  .status { margin: 16px 0 12px; min-height: 1.8em; }
+
+  .results { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .results:empty { border-top: 0; }
+  .results :global(li) { border-bottom: 1px solid var(--line); }
+  .results :global(.row) {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 24px;
+    padding-block: 20px;
+  }
+  .results :global(.kind) { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); padding-top: 4px; }
+  .results :global(.body) { display: grid; gap: 4px; min-width: 0; max-width: 40em; }
+  .results :global(.title) { font-size: 17px; font-weight: 600; font-feature-settings: "palt"; }
+  .results :global(.excerpt) { font-size: 13px; color: var(--sub); }
+  .results :global(mark) { background: none; color: var(--ink); font-weight: 700; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+  .results :global(.row:hover .title) { color: var(--accent); }
+
+  @media (max-width: 768px) {
+    .results :global(.row) { grid-template-columns: 1fr; gap: 4px; }
+  }
+</style>

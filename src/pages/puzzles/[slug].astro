@@ -28,7 +28,7 @@ const stars = "★".repeat(data.difficulty) + "☆".repeat(3 - data.difficulty);
 ---
 
 <BaseLayout title={data.title} description={data.description} type="article" publishedTime={data.published}>
-  <article class="puzzle container" data-salt={entry.id} data-sealed={JSON.stringify(sealed)} data-title={data.title} data-via={site.x.handle ?? ""}>
+  <article class="puzzle container" data-salt={entry.id} data-sealed={JSON.stringify(sealed)} data-title={data.title} data-via={site.x.handle ?? ""} data-pagefind-body data-pagefind-meta="kind:Puzzle">
     <header class="head">
       <p class="label">Puzzle · <span class="no">No.{no}</span></p>
       <h1>{data.title}</h1>
@@ -41,7 +41,7 @@ const stars = "★".repeat(data.difficulty) + "☆".repeat(3 - data.difficulty);
     <div class="prose question" set:html={question} />
 
     {data.hint && (
-      <div class="hint">
+      <div class="hint" data-pagefind-ignore="all">
         <button type="button" class="hint-btn" id="hint-button" aria-expanded="false" aria-controls="hint-area">
           <Icon name="lightbulb" size={14} /><span>ヒントを見る</span>
         </button>
@@ -49,7 +49,7 @@ const stars = "★".repeat(data.difficulty) + "☆".repeat(3 - data.difficulty);
       </div>
     )}
 
-    <form class="answer" id="answer-form" novalidate>
+    <form class="answer" id="answer-form" novalidate data-pagefind-ignore="all">
       <label for="answer-input" class="sr-only">解答</label>
       <input type="text" id="answer-input" class="answer-input" placeholder={data.placeholder} autocomplete="off" enterkeyhint="done" />
       <button type="submit" id="answer-button" class="btn btn-primary">解答する</button>
@@ -62,7 +62,7 @@ const stars = "★".repeat(data.difficulty) + "☆".repeat(3 - data.difficulty);
       <Icon name="x" size={14} />結果をポストする
     </a>
 
-    <AuthorCard />
+    <div data-pagefind-ignore="all"><AuthorCard /></div>
 
     <a class="back" href="/puzzles/"><Icon name="arrow-left" size={14} />一覧へ戻る</a>
   </article>
@@ -70,6 +70,7 @@ const stars = "★".repeat(data.difficulty) + "☆".repeat(3 - data.difficulty);
 
 <script>
   import { unseal, normalize, type Sealed } from "../../lib/answer";
+  import { getSolved, markSolved } from "../../lib/solved";
 
   const root = document.querySelector<HTMLElement>(".puzzle");
   const form = document.getElementById("answer-form") as HTMLFormElement | null;
@@ -115,38 +116,56 @@ const stars = "★".repeat(data.difficulty) + "☆".repeat(3 - data.difficulty);
         return;
       }
 
-      let html: string | null = null;
-      try {
-        html = await unseal(salt, sealed, input.value);
-      } catch {
-        html = null;
-      }
-
+      const html = await tryUnseal(input.value);
       if (html === null) {
         show("不正解…もう一度考えてみてください。", false);
         return;
       }
+      markSolved(salt, input.value);
+      applyCorrect(html, "正解！");
+    });
 
-      show("正解！", true);
+    async function tryUnseal(value: string): Promise<string | null> {
+      try {
+        return await unseal(salt, sealed, value);
+      } catch {
+        return null;
+      }
+    }
+
+    function applyCorrect(html: string, message: string) {
+      if (!input || !button) return;
+      show(message, true);
       if (explanation && html) {
         explanation.innerHTML = html;
         explanation.hidden = false;
       }
       if (share) {
         const params = new URLSearchParams({ text: `「${title}」をクリアした！`, url: location.href });
-        if (root.dataset.via) params.set("via", root.dataset.via);
+        if (root?.dataset.via) params.set("via", root.dataset.via);
         share.href = `https://x.com/intent/post?${params}`;
         share.hidden = false;
       }
       // 二重解答防止
       input.disabled = true;
       button.disabled = true;
-    });
+    }
+
+    // 再訪時: 以前の正解で解説を復元
+    const saved = getSolved()[salt];
+    if (saved) {
+      tryUnseal(saved).then((html) => {
+        if (html === null) return;
+        input.value = saved;
+        applyCorrect(html, "解答済み");
+      });
+    }
   }
 </script>
 
 <style>
-  .puzzle { max-width: calc(var(--read) + var(--gutter) * 2); padding-block: 40px 24px; }
+  .puzzle { padding-block: 40px 24px; }
+  .puzzle > * { max-width: var(--read); }
   .head { border-bottom: 1px solid var(--line); padding-bottom: 24px; margin-bottom: 32px; }
   .head p { margin: 0; }
   .no { color: var(--accent); }

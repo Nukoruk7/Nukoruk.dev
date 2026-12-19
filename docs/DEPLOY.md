@@ -30,11 +30,18 @@
 2. ドメインを入力し、案内どおりに DNS を設定（Cloudflare でドメインを管理している場合は自動）
 3. `src/site.config.ts` の `url` を独自ドメインに変更
 
-## 5. 公開後の確認
+## 5. コメント欄（giscus、任意）
+1. GitHub のリポジトリ設定 → **General → Features** で **Discussions** を有効化（リポジトリは公開が必要）
+2. https://github.com/apps/giscus から giscus アプリをリポジトリにインストール
+3. https://giscus.app/ja でリポジトリ名を入力し、カテゴリ（例: Announcements）を選択
+4. 表示された `data-repo`、`data-repo-id`、`data-category`、`data-category-id` を `src/site.config.ts` の `comments` に設定
+
+## 6. 公開後の確認
 - [ ] トップ、Blog、Puzzles、Music が表示される
 - [ ] `/quiz/quiz1.html` が `/puzzles/symbols/` に転送される
 - [ ] 謎解きで正解すると解説が表示される（HTTPS 必須の暗号 API を使用）
 - [ ] `/rss.xml`、`/sitemap-index.xml` が開ける
+- [ ] `/search/` で日本語のキーワード（例: サイコロ）が検索できる
 - [ ] X の Card Validator などで OGP 画像が表示される
 
 ## 補足

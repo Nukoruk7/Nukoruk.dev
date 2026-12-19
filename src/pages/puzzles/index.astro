@@ -13,12 +13,15 @@ const stars = (n: number) => "★".repeat(n) + "☆".repeat(3 - n);
   <PageHead label={`Puzzles · ${String(puzzles.length).padStart(2, "0")}`} title="Puzzles" lead="自作の謎解き。ひらめき系から暗号まで、気軽に挑戦してください。" />
 
   <div class="container">
-    {tags.length > 0 && (
-      <div class="filters" role="group" aria-label="タグで絞り込み">
-        <button type="button" class="filter" data-tag="" aria-pressed="true">すべて</button>
-        {tags.map((t) => <button type="button" class="filter" data-tag={t} aria-pressed="false">#{t}</button>)}
-      </div>
-    )}
+    <div class="toolbar">
+      {tags.length > 0 && (
+        <div class="filters" role="group" aria-label="タグで絞り込み">
+          <button type="button" class="filter" data-tag="" aria-pressed="true">すべて</button>
+          {tags.map((t) => <button type="button" class="filter" data-tag={t} aria-pressed="false">#{t}</button>)}
+        </div>
+      )}
+      <p class="progress label" id="solved-progress" data-total={puzzles.length} hidden></p>
+    </div>
 
     <ol class="list" id="puzzle-list">
       {puzzles.map((p) => (
@@ -30,6 +33,7 @@ const stars = (n: number) => "★".repeat(n) + "☆".repeat(3 - n);
               <span class="desc">{p.data.description}</span>
             </span>
             <span class="meta">
+              <span class="solved" data-solved-for={p.id} hidden><Icon name="check" size={12} />Solved</span>
               <span class="stars" aria-label={`難易度 ${p.data.difficulty}`}>{stars(p.data.difficulty)}</span>
               {p.data.tags.map((t) => <span class="tag">#{t}</span>)}
             </span>
@@ -43,6 +47,23 @@ const stars = (n: number) => "★".repeat(n) + "☆".repeat(3 - n);
 </BaseLayout>
 
 <script>
+  import { getSolved } from "../../lib/solved";
+
+  // 解答済みの表示
+  const solved = getSolved();
+  let solvedCount = 0;
+  document.querySelectorAll<HTMLElement>("[data-solved-for]").forEach((el) => {
+    if (solved[el.dataset.solvedFor ?? ""]) {
+      el.hidden = false;
+      solvedCount++;
+    }
+  });
+  const progress = document.getElementById("solved-progress");
+  if (progress && solvedCount > 0) {
+    progress.textContent = `Solved ${solvedCount} / ${progress.dataset.total}`;
+    progress.hidden = false;
+  }
+
   // タグ絞り込み
   const buttons = document.querySelectorAll<HTMLButtonElement>(".filter");
   const items = document.querySelectorAll<HTMLLIElement>("#puzzle-list > li");
@@ -64,7 +85,19 @@ const stars = (n: number) => "★".repeat(n) + "☆".repeat(3 - n);
 </script>
 
 <style>
-  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+  .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; margin-bottom: 20px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+  .progress { margin: 0; color: var(--accent); }
+  .solved {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
   .filter {
     font-family: var(--mono);
     font-size: 12px;

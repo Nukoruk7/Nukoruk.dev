@@ -22,6 +22,11 @@ export const site = {
   description: "ぬこるく / nukoruk の個人サイト。自作の謎解き、曲、ブログ。",
   tagline: "Puzzles / Music / Writing",
   bio: "謎解きと曲を作っています。ひらめき系から暗号まで、思いついたものを少しずつ置いています。",
+  /**
+   * ブログのコメント欄（giscus）。null の間は非表示
+   * 設定値は https://giscus.app/ja で取得（docs/DEPLOY.md 参照）
+   */
+  comments: null as null | { repo: `${string}/${string}`; repoId: string; category: string; categoryId: string },
   /** public/ 配下の画像パス。null の間はプレースホルダー表示 */
   icon: null as string | null,
   contacts: [

@@ -1,4 +1,5 @@
 ---
+import Icon from "./Icon.astro";
 import { site } from "../site.config";
 
 const path = Astro.url.pathname;
@@ -14,6 +15,11 @@ const isCurrent = (href: string) => (href === "/" ? path === "/" : path.startsWi
           <a href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>{item.label}</a>
         </li>
       ))}
+      <li>
+        <a href="/search/" class="search" aria-current={isCurrent("/search/") ? "page" : undefined} aria-label="検索">
+          <Icon name="search" size={15} />
+        </a>
+      </li>
     </ul>
   </nav>
 </header>
@@ -52,6 +58,7 @@ const isCurrent = (href: string) => (href === "/" ? path === "/" : path.startsWi
     transition: color 0.2s;
   }
   ul a:hover { color: var(--ink); }
+  .search { display: inline-flex; align-items: center; height: 100%; }
   ul a[aria-current="page"] {
     color: var(--ink);
     border-bottom-color: var(--accent);

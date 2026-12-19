@@ -2,6 +2,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Icon from "../../components/Icon.astro";
 import AuthorCard from "../../components/AuthorCard.astro";
+import Comments from "../../components/Comments.astro";
 import { render } from "astro:content";
 import { formatDate, getPosts, type Post } from "../../lib/content";
 
@@ -26,7 +27,7 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 ---
 
 <BaseLayout title={data.title} description={data.description} type="article" publishedTime={data.published}>
-  <article class="post container">
+  <article class="post container" data-pagefind-body data-pagefind-meta="kind:Blog">
     <header class="head">
       <p class="label">
         Journal · <time datetime={data.published.toISOString()}>{formatDate(data.published)}</time>
@@ -40,7 +41,7 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 
     <div class="layout">
       {toc.length >= 2 && (
-        <aside class="toc">
+        <aside class="toc" data-pagefind-ignore="all">
           <details open>
             <summary class="label">Contents</summary>
             <ol>
@@ -56,9 +57,12 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
       </div>
     </div>
 
-    <AuthorCard />
+    <div data-pagefind-ignore="all">
+      <AuthorCard />
+      <Comments />
+    </div>
 
-    <nav class="pager" aria-label="前後の記事">
+    <nav class="pager" aria-label="前後の記事" data-pagefind-ignore="all">
       {older ? (
         <a class="prev" href={`/blog/${older.id}/`}><span class="label">Older</span><span>{older.data.title}</span></a>
       ) : <span />}

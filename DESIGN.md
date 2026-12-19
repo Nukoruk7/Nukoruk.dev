@@ -27,7 +27,7 @@ typography:
     fontFamily: "\"IBM Plex Mono\", ui-monospace, monospace"
   display:        # トップの名前
     font: sans
-    fontSize: "clamp(44px, 9vw, 96px)"
+    fontSize: "clamp(44px, 9vw, 128px)"
     fontWeight: 600
     letterSpacing: "-0.05em"
     lineHeight: 1
@@ -58,7 +58,7 @@ typography:
     textTransform: uppercase
 
 spacing:
-  gutter-pc: 32px
+  gutter-pc: "clamp(24px, 4vw, 64px)"
   gutter-sp: 18px
   section: 80px
   block: 24px
@@ -130,8 +130,9 @@ components:
   - 記事本文の幅: `max-width: 40em`（約38字）
 
 ## 4. レイアウト
-- 配置: 中央寄せにせず、やや左寄せ。最大幅1120pxのコンテナを、画面の余白を左25%、右75%で配分した位置に置く。全ページで左端を揃える
-- ヘッダー: 左にロゴ「ぬこるく / nukoruk」、右に等幅ラベルのナビ
+- 配置: 中央寄せの広いコンテナ。最大幅1440px、左右の余白は画面幅の4%（24〜64px）
+- 本文や問題文などの読み物は、コンテナの左端に揃えて幅40emに制限
+- ヘッダー: 左にロゴ「ぬこるく / nukoruk」、右に等幅ラベルのナビと検索アイコン
 - トップページ
   1. Hero: 左に角丸アイコン、右にラベル、名前、bio
   2. Newest: 左に `NEWEST` ラベル、右に記事と謎解きを混ぜた新着5件。各行は日付（等幅）、種別（瑠璃の等幅ラベル）、タイトル、矢印
@@ -140,6 +141,8 @@ components:
   5. Footer: 等幅ラベル
 - 一覧ページ（Blog、Puzzles）: 罫線で区切った行のリスト。左に日付または番号、中央にタイトルと説明、右にタグと矢印
 - 記事ページ: 本文の幅は40em。PCでは本文の右に目次を固定表示し、1024px以下では本文の上に折りたたみで置く
+- 検索ページ: 下線のみの入力欄。結果は種別（瑠璃の等幅ラベル）、タイトル、抜粋の行。一致箇所は太字と瑠璃の下線
+- 解答済み: 謎解き一覧の行に瑠璃の `✓ SOLVED`、一覧上部に `SOLVED n / 全数`
 - 準備中の項目は文字色を `sub` にし、`準備中` のチップを付ける。リンクにはしない
 - ブレークポイント: 640px（コンテナクエリ）、768px（ページ全体）
 

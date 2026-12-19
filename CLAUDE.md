@@ -18,10 +18,11 @@ src/
 ├─ content/puzzles/*.md    謎解き
 ├─ content/blog/*.md       ブログ記事
 ├─ layouts/BaseLayout.astro
-├─ components/             Header, Footer, PageHead, ComingSoon, AuthorCard, Icon
+├─ components/             Header, Footer, PageHead, ComingSoon, AuthorCard, Comments, Icon
 ├─ lib/answer.ts           正誤判定と解説の暗号化（ビルド時とブラウザで共用）
 ├─ lib/content.ts          記事、謎解き、Newest の取得と日付整形
-├─ pages/                  ルーティング（rss.xml.ts で記事と謎解きの RSS）
+├─ lib/solved.ts           解答済みの記録（localStorage）
+├─ pages/                  ルーティング（rss.xml.ts で RSS、search.astro で検索）
 └─ styles/global.css       トークン、基本設定、共通部品、本文(.prose)
 public/
 ├─ _redirects              旧URLの転送（Cloudflare Pages）
@@ -43,6 +44,7 @@ docs/DEPLOY.md             Cloudflare Pages の公開手順
 - 正規化: NFKC → trim → カタカナをひらがなに → 小文字化
 - 不正解時は再挑戦可。正解時に入力欄とボタンを無効化
 - Enter キーは form の submit で処理
+- 正解した入力を `lib/solved.ts` でブラウザに保存。再訪時は解説を復元し、一覧に SOLVED を表示
 
 ## 5. ブログ記事の追加
 - `src/content/blog/<slug>.md` を作成。URL は `/blog/<slug>/`
@@ -51,7 +53,13 @@ docs/DEPLOY.md             Cloudflare Pages の公開手順
 - コードブロックは言語名を付けると自動でハイライト（Shiki、ライト/ダーク切替）
 - トップの Newest には記事と謎解きが日付順で最大5件並ぶ（記事は `updated` を優先）
 
-## 6. コーディング規約
+## 6. 検索とコメント
+- 検索は Pagefind。`npm run build` の後段で `dist/pagefind/` に索引を生成（`npm run dev` では検索不可）
+- 索引対象は `data-pagefind-body` を付けた記事と謎解きのみ。ヒント、解答欄、作成者欄、目次は `data-pagefind-ignore`
+- 種別は `data-pagefind-meta="kind:Blog|Puzzle"`
+- コメントは giscus。`site.config.ts` の `comments` を設定するとブログ記事に表示。謎解きには付けない（答えのネタバレ防止）
+
+## 7. コーディング規約
 - 色はトークン（`var(--accent)` など）のみ。リテラルの色指定禁止
 - 瑠璃（`--accent`）の使用箇所は DESIGN.md の範囲に限定
 - ダークモードは `prefers-color-scheme` で対応。新しいトークンには両方の値を定義
@@ -62,12 +70,12 @@ docs/DEPLOY.md             Cloudflare Pages の公開手順
 - X は `x.handle` と `x.url` を設定すると、トップの連絡先、作成者欄、フッター、シェア文(via)、twitter:creator に反映
 - 記事と謎解きの末尾には `AuthorCard` を置く
 
-## 7. コマンド
+## 8. コマンド
 - `npm run dev` 開発サーバー
-- `npm run build` ビルド
+- `npm run build` ビルドと検索索引の生成
 - `npm run preview` ビルド結果の確認
 - `npm run og` OGP 画像の再生成
 
-## 8. Git 運用
+## 9. Git 運用
 - 作業ブランチ: `develop`。作業中の push は develop へ
 - Phase 完了ごとに `develop` を `main` へ push（このリポジトリに限り main への push を許可。グローバル CLAUDE.md の禁止規定より優先）
