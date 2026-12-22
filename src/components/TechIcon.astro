@@ -1,0 +1,28 @@
+---
+// Skills のアイコン。Simple Icons（CC0）のロゴを単色で描画。ビルド時に SVG へ展開するため、ブラウザにライブラリは送られない
+import * as simpleIcons from "simple-icons";
+import type { SkillIcon } from "../about.config";
+
+interface Props {
+  icon: SkillIcon;
+  size?: number;
+}
+const { icon, size = 28 } = Astro.props;
+const [kind, name] = icon.split(":") as ["si" | "line", string];
+
+type SimpleIcon = { path: string; title: string };
+const brand =
+  kind === "si"
+    ? ((simpleIcons as Record<string, unknown>)[`si${name.charAt(0).toUpperCase()}${name.slice(1)}`] as SimpleIcon | undefined)
+    : undefined;
+if (kind === "si" && !brand) throw new Error(`Simple Icons に "${name}" が見つかりません（about.config.ts を確認）`);
+---
+
+{brand ? (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={brand.path} /></svg>
+) : (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    {name === "code" && (<><path d="m18 16 4-4-4-4" /><path d="m6 8-4 4 4 4" /><path d="m14.5 4-5 16" /></>)}
+    {name === "terminal" && (<><rect x="2" y="4" width="20" height="16" rx="2" /><path d="m7 9 3 3-3 3" /><path d="M13 15h4" /></>)}
+  </svg>
+)}

@@ -2,13 +2,9 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHead from "../components/PageHead.astro";
 import Icon from "../components/Icon.astro";
-import { site, type AboutItem } from "../site.config";
-
-// Skills / Interests はアイコンを並べる表示にする予定（デザインは別途決定）。今は名前のタイルで仮置き
-const groups: { id: string; title: string; items: AboutItem[] }[] = [
-  { id: "skills", title: "Skills", items: site.about.skills },
-  { id: "interests", title: "Interests", items: site.about.interests },
-];
+import TechIcon from "../components/TechIcon.astro";
+import { site } from "../site.config";
+import { introduction, skillGroups, interests, gamesCaption, gameGroups } from "../about.config";
 ---
 
 <BaseLayout title="About" description={`${site.name}について。${site.bio}`}>
@@ -16,7 +12,7 @@ const groups: { id: string; title: string; items: AboutItem[] }[] = [
 
   <div class="container">
     <section class="profile">
-      <div class="icon">
+      <div class="avatar">
         {site.icon ? <img src={site.icon.large} alt={`${site.name}のアイコン`} width="160" height="160" /> : <span class="label">Icon</span>}
       </div>
       <div>
@@ -25,38 +21,115 @@ const groups: { id: string; title: string; items: AboutItem[] }[] = [
       </div>
     </section>
 
-    {groups.map((g) => (
-      <section class="row" aria-labelledby={`${g.id}-title`}>
-        <h2 id={`${g.id}-title`} class="label">{g.title}</h2>
-        {g.items.length > 0 ? (
-          <ul class="tiles">
-            {g.items.map((item) => (
-              <li class="tile">
-                <span class="tile-label">{item.label}</span>
-                {item.note && <span class="tile-note">{item.note}</span>}
-              </li>
+    <!-- About: bio とは別の自己紹介文 -->
+    <section class="row" aria-labelledby="intro-title">
+      <h2 id="intro-title" class="label">About</h2>
+      <div class="intro">
+        {introduction.map((p) => <p>{p}</p>)}
+      </div>
+    </section>
+
+    <!-- Skills: ジャンルごとに1行、ロゴ + 名前のタイル -->
+    <section class="row" aria-labelledby="skills-title">
+      <h2 id="skills-title" class="label">Skills</h2>
+      <div class="skill-groups">
+        {skillGroups.map((g) => (
+          <div class="skill-group">
+            <h3 class="group-label">{g.label}</h3>
+            <ul class="skills">
+              {g.skills.map((s) => (
+                <li class="skill">
+                  <TechIcon icon={s.icon} size={22} />
+                  <span>{s.label}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Interests: 単語 + Games のタブ -->
+    <section class="row" aria-labelledby="interests-title">
+      <h2 id="interests-title" class="label">Interests</h2>
+      <div class="interests">
+        <ul class="words">
+          {interests.map((w) => <li>{w}</li>)}
+        </ul>
+
+        <div class="games">
+          <p class="caption" id="games-caption">{gamesCaption}</p>
+          <div class="tabs" role="tablist" aria-labelledby="games-caption">
+            {gameGroups.map((g, i) => (
+              <button
+                type="button"
+                role="tab"
+                id={`tab-${g.id}`}
+                aria-controls={`panel-${g.id}`}
+                aria-selected={i === 0 ? "true" : "false"}
+                tabindex={i === 0 ? 0 : -1}
+              >
+                {g.label}<span class="count">{g.games.length}</span>
+              </button>
             ))}
-          </ul>
-        ) : (
-          <p><span class="chip">準備中</span></p>
-        )}
-      </section>
-    ))}
+          </div>
+          {gameGroups.map((g, i) => (
+            <ul class="game-list" role="tabpanel" id={`panel-${g.id}`} aria-labelledby={`tab-${g.id}`} hidden={i !== 0}>
+              {g.games.map((game) => <li>{game.name}</li>)}
+            </ul>
+          ))}
+        </div>
+      </div>
+    </section>
 
     <section class="row" aria-labelledby="contact-title">
       <h2 id="contact-title" class="label">Contact</h2>
-      <ul class="contacts">
+      <!-- Skills と同じアイコン + 名前のタイル。未設定の連絡先はリンクにせず「準備中」 -->
+      <ul class="skills">
         {site.contacts.map((c) => (
           <li>
-            <Icon name={c.icon} size={14} />
-            {c.href ? <a class="link" href={c.href} target="_blank" rel="noopener noreferrer me">{c.label}</a> : <span>{c.label}</span>}
-            {!c.href && <span class="chip">準備中</span>}
+            {c.href ? (
+              <a class="skill contact" href={c.href} target="_blank" rel="noopener noreferrer me">
+                <Icon name={c.icon} size={20} />
+                <span>{c.label}</span>
+              </a>
+            ) : (
+              <span class="skill contact is-soon">
+                <Icon name={c.icon} size={20} />
+                <span>{c.label}</span>
+                <span class="chip">準備中</span>
+              </span>
+            )}
           </li>
         ))}
       </ul>
     </section>
   </div>
 </BaseLayout>
+
+<script>
+  // ゲームのタブ切替（左右キーでも移動）
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('.tabs [role="tab"]')];
+  function select(tab: HTMLButtonElement) {
+    for (const t of tabs) {
+      const on = t === tab;
+      t.setAttribute("aria-selected", String(on));
+      t.tabIndex = on ? 0 : -1;
+      const panel = document.getElementById(t.getAttribute("aria-controls") ?? "");
+      if (panel) panel.hidden = !on;
+    }
+  }
+  tabs.forEach((tab, i) => {
+    tab.addEventListener("click", () => select(tab));
+    tab.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      e.preventDefault();
+      const next = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
+      select(next);
+      next.focus();
+    });
+  });
+</script>
 
 <style>
   .profile {
@@ -66,7 +139,7 @@ const groups: { id: string; title: string; items: AboutItem[] }[] = [
     align-items: center;
     padding-bottom: 48px;
   }
-  .icon {
+  .avatar {
     width: 160px;
     aspect-ratio: 1;
     border-radius: 50%;
@@ -75,7 +148,7 @@ const groups: { id: string; title: string; items: AboutItem[] }[] = [
     place-items: center;
     overflow: hidden;
   }
-  .icon img { width: 100%; height: 100%; object-fit: cover; }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
   .profile p { margin: 0; }
   .name { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
   .name span { color: var(--sub); font-weight: 400; margin-inline: 0.35em; }
@@ -85,31 +158,103 @@ const groups: { id: string; title: string; items: AboutItem[] }[] = [
   .row {
     display: grid;
     grid-template-columns: 200px minmax(0, 1fr);
-    gap: 12px 24px;
-    padding-block: 24px;
+    gap: 16px 24px;
+    padding-block: 28px;
     border-top: 1px solid var(--line);
   }
   .row h2 { margin: 0; line-height: 1.8; }
-  .row p { margin: 0; }
+  ul { list-style: none; margin: 0; padding: 0; }
 
-  .tiles { display: flex; flex-wrap: wrap; gap: 10px; list-style: none; margin: 0; padding: 0; }
-  .tile {
+  /* --- Skills --- */
+  .skill-groups { display: grid; gap: 18px; }
+  .skill-group { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px 16px; align-items: center; }
+  .group-label {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--sub);
+  }
+  /* タイルは各自の罫線で囲み、行末の余りは背景色のまま */
+  .skills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .skill {
     display: grid;
-    gap: 2px;
-    min-width: 96px;
-    padding: 12px 16px;
+    justify-items: center;
+    gap: 6px;
+    width: 84px;
+    padding: 12px 6px 10px;
     border: 1px solid var(--line);
     border-radius: 4px;
+    background: var(--canvas);
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    color: var(--sub);
+    transition: color 0.2s;
   }
-  .tile-label { font-weight: 600; font-size: 14px; }
-  .tile-note { font-size: 11px; color: var(--sub); }
+  .skill :global(svg) { color: var(--ink); transition: color 0.2s, transform 0.2s; }
+  .skill:hover { color: var(--ink); }
+  .skill:hover :global(svg) { color: var(--accent); transform: translateY(-2px); }
+  .skill { transition: color 0.2s, border-color 0.2s; }
 
-  .contacts { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0; font-size: 14px; }
-  .contacts li { display: flex; align-items: center; gap: 10px; }
+  /* --- Interests --- */
+  .interests { display: grid; gap: 28px; min-width: 0; }
+  .words { display: flex; flex-wrap: wrap; gap: 6px 0; font-size: 18px; line-height: 1.6; }
+  .words li { font-feature-settings: "palt"; }
+  .words li + li::before { content: "/"; color: var(--line); margin-inline: 0.7em; }
+
+  /* --- Games --- */
+  .tabs { display: flex; flex-wrap: wrap; gap: 4px 24px; border-bottom: 1px solid var(--line); }
+  .tabs button {
+    font: inherit;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--sub);
+    background: none;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    margin-bottom: -1px;
+    padding: 8px 0;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    transition: color 0.2s;
+  }
+  .tabs button:hover { color: var(--ink); }
+  .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+  .count { font-size: 10px; color: var(--accent); }
+
+  .caption { margin: 0 0 4px; font-size: 12px; color: var(--sub); }
+  .game-list { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 18px; }
+  .game-list li {
+    font-size: 13px;
+    line-height: 1.6;
+    padding: 4px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-feature-settings: "palt";
+  }
+
+  /* --- About（自己紹介） --- */
+  .intro { display: grid; gap: 0.9em; max-width: 40em; font-size: 15px; line-height: 1.9; }
+  .intro p { margin: 0; }
+
+  /* --- Contact（Skills のタイルを流用） --- */
+  .contact { width: 104px; }
+  a.contact:hover { color: var(--ink); border-color: var(--ink); }
+  a.contact:hover :global(svg) { color: var(--accent); transform: translateY(-2px); }
+  .contact :global(svg) { color: var(--ink); transition: color 0.2s, transform 0.2s; }
+  .contact.is-soon :global(svg) { color: var(--sub); }
+  .contact .chip { font-size: 9px; padding: 0 7px; }
 
   @media (max-width: 768px) {
     .profile { grid-template-columns: 1fr; gap: 20px; padding-bottom: 32px; }
-    .icon { width: 120px; }
+    .avatar { width: 120px; }
     .row { grid-template-columns: 1fr; }
+    .skill-group { grid-template-columns: 1fr; }
+    .skill { width: 76px; }
   }
 </style>

@@ -21,6 +21,7 @@
     "node": ">=22.23.4"
   },
   "devDependencies": {
-    "pagefind": "^1.6.0"
+    "pagefind": "^1.6.0",
+    "simple-icons": "^16.41.0"
   }
 }

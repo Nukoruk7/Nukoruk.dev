@@ -7,13 +7,6 @@ export type Contact = {
   icon: "x" | "mail";
 };
 
-/** About の Skills / Interests の1項目 */
-export type AboutItem = {
-  label: string;
-  /** 補足（任意）。例: 「よく使う」「最近始めた」 */
-  note?: string;
-};
-
 /** 作成者の X。handle と url が null の間は「準備中」表示 */
 const x = {
   handle: "ChlopHy_0" as string | null, // @ なし
@@ -27,8 +20,8 @@ export const site = {
   nameEn: "nukoruk",
   x,
   description: "ぬこるく / nukoruk の個人サイト。自作の謎解き、曲、ブログ。",
-  tagline: "Puzzles / Music / Writing",
-  bio: "謎解きと曲を作っています。ひらめき系から暗号まで、思いついたものを少しずつ置いています。",
+  tagline: "Games / Puzzles / Music / Writing",
+  bio: "ゲームと音楽が趣味です。謎解きと曲を作っていて、思いついたものを少しずつ置いています。不定期で更新していきます。",
   /**
    * ブログのコメント欄（giscus）。null の間は非表示
    * 設定値は https://giscus.app/ja で取得（docs/DEPLOY.md 参照）
@@ -44,14 +37,7 @@ export const site = {
   } as { large: string; small: string } | null,
   /** 画面右側に薄く表示する立ち絵。null で非表示 */
   standing: null as string | null, // 使用時は "/images/opt/standing.webp"
-  /**
-   * About ページの Skills（使用言語）と Interests（興味のあること）
-   * 空配列の間は「準備中」表示。アイコンの見せ方は別途決定
-   */
-  about: {
-    skills: [] as AboutItem[],
-    interests: [] as AboutItem[],
-  },
+  // About ページの Skills / Interests / Games は src/about.config.ts で管理
   contacts: [
     { label: x.handle ? `@${x.handle}` : "X", href: x.url, icon: "x" },
     { label: "Mail", href: null, icon: "mail" },

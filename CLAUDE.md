@@ -14,11 +14,12 @@
 ```
 src/
 ├─ site.config.ts          公開URL、名前、bio、アイコン、作成者の X、連絡先、ナビ
+├─ about.config.ts         About の自己紹介、Skills、Interests、Games
 ├─ content.config.ts       コンテンツのスキーマ
 ├─ content/puzzles/<slug>/ 謎解き（1問1フォルダ: index.md + 画像）
 ├─ content/blog/*.md       ブログ記事
 ├─ layouts/BaseLayout.astro
-├─ components/             Header, Footer, PageHead, ComingSoon, AuthorCard, Comments, Icon
+├─ components/             Header, Footer, PageHead, ComingSoon, AuthorCard, Comments, Icon, TechIcon
 ├─ lib/answer.ts           正誤判定と解説の暗号化（ビルド時とブラウザで共用）
 ├─ lib/content.ts          記事、謎解き、Newest の取得と日付整形
 ├─ lib/solved.ts           解答済みの記録（localStorage）
@@ -81,7 +82,12 @@ README.private.md          作者専用の運用メモ（.gitignore 対象、コ
 - サイト名、bio、作成者の X、連絡先は `site.config.ts` のみを編集
 - X は `x.handle` と `x.url` を設定すると、トップの連絡先、作成者欄、フッター、シェア文(via)、twitter:creator に反映
 - 記事と謎解きの末尾には `AuthorCard` を置く
-- About の Skills / Interests は `site.config.ts` の `about` に項目を並べる。空の間は「準備中」
+- About の自己紹介 / Skills / Interests / Games は `src/about.config.ts` で管理
+  - 自己紹介（`introduction`）は bio とは別の文章。1要素 = 1段落
+  - Skills は `skillGroups`（ジャンルごとに1行）。アイコンは Simple Icons（CC0、`si:<slug>`）を単色で描画。無いものは線画（`line:code` / `line:terminal`）
+  - Interests は単語のみ（アイコンなし）
+  - Games はタブ（音楽ゲーム / 戦闘系 / その他）で、名前のみ表示。アプリアイコンは各社の規約で禁止または許可が確認できないため使わない
+  - Contact は Skills と同じアイコン + 名前のタイル
 - キャラクター: メガネの子（glasses-girl）は作者の分身。よつは（yotsuha）は作者とは別のキャラクター。作者を表す箇所にはメガネの子だけを使う
 - 画像は `public/images/opt/` の最適化済みファイルを参照し、元の PNG は直接使わない
 

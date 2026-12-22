@@ -10,7 +10,7 @@ const { label, title, lead } = Astro.props;
 
 <div class="page-head container">
   <p class="label">{label}</p>
-  <h1>{title}</h1>
+  <h1>{title}<span class="dot" aria-hidden="true">.</span></h1>
   {lead && <p class="lead">{lead}</p>}
 </div>
 
@@ -25,6 +25,7 @@ const { label, title, lead } = Astro.props;
     line-height: 1.05;
     font-feature-settings: normal;
   }
+  .dot { color: var(--accent); }
   .lead { margin-top: 16px; color: var(--sub); max-width: 34em; }
   @media (max-width: 768px) { .page-head { padding-block: 28px 24px; } }
 </style>
