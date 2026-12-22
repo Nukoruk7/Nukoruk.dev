@@ -40,7 +40,7 @@ export const site = {
   // About ページの Skills / Interests / Games は src/about.config.ts で管理
   contacts: [
     { label: x.handle ? `@${x.handle}` : "X", href: x.url, icon: "x" },
-    { label: "Mail", href: null, icon: "mail" },
+    { label: "Mail", href: "nukolook7@gmail.com", icon: "mail" },
   ] satisfies Contact[],
   nav: [
     { label: "Home", href: "/" },
