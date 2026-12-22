@@ -1,6 +1,6 @@
 # 旧サイト（バニラJS版）からの転送
 /index.html          /                    301
-/about.html          /                    301
+/about.html          /about/              301
 /quiz/quiz1.html     /puzzles/            301
 /quiz/quiz2.html     /puzzles/anagram/    301
 /quiz/quiz3.html     /puzzles/pan/        301

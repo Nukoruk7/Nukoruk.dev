@@ -82,7 +82,8 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 </script>
 
 <style>
-  .post { padding-block: 40px 24px; }
+  /* 記事ページは本文幅を広め（約46字）に。--read は見出し、本文、作成者欄、前後リンクで共有 */
+  .post { --read: 46rem; padding-block: 40px 24px; }
   .head {
     max-width: var(--read);
     border-bottom: 1px solid var(--line);
@@ -97,8 +98,8 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
   /* 本文 + 目次（PCは本文の右に固定表示） */
   .layout {
     display: grid;
-    grid-template-columns: minmax(0, var(--read)) 220px;
-    gap: 64px;
+    grid-template-columns: minmax(0, var(--read)) 240px;
+    gap: clamp(64px, 8vw, 128px);
     align-items: start;
   }
   .body { grid-column: 1; grid-row: 1; }

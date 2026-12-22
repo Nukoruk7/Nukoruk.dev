@@ -4,6 +4,7 @@ import Icon from "../../components/Icon.astro";
 import { getCollection, type CollectionEntry } from "astro:content";
 import { seal } from "../../lib/answer";
 import { resolvePuzzleImages } from "../../lib/puzzle-images";
+import { stars } from "../../lib/difficulty";
 import AuthorCard from "../../components/AuthorCard.astro";
 import { site } from "../../site.config";
 
@@ -25,7 +26,7 @@ const explanation = explanationBody.trim() ? `<h2>解説</h2>${explanationBody}`
 const sealed = await seal(entry.id, data.answers, explanation);
 
 const no = String(data.no).padStart(2, "0");
-const stars = "★".repeat(data.difficulty) + "☆".repeat(3 - data.difficulty);
+const starText = stars(data.difficulty);
 ---
 
 <BaseLayout title={data.title} description={data.description} type="article" publishedTime={data.published}>
@@ -34,7 +35,7 @@ const stars = "★".repeat(data.difficulty) + "☆".repeat(3 - data.difficulty);
       <p class="label">Puzzle · <span class="no">No.{no}</span></p>
       <h1>{data.title}</h1>
       <div class="meta">
-        <span class="stars" aria-label={`難易度 ${data.difficulty}`}>難易度 {stars}</span>
+        <span class="stars" aria-label={`難易度 ${data.difficulty}`}>難易度 {starText}</span>
         {data.tags.map((t) => <span class="tag">#{t}</span>)}
       </div>
     </header>

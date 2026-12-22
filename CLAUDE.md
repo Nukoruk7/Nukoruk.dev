@@ -23,7 +23,9 @@ src/
 ├─ lib/content.ts          記事、謎解き、Newest の取得と日付整形
 ├─ lib/solved.ts           解答済みの記録（localStorage）
 ├─ lib/puzzle-images.ts    謎解きフォルダ内の画像を WebP 化して差し込み
-├─ pages/                  ルーティング（rss.xml.ts で RSS、search.astro で検索）
+├─ lib/difficulty.ts       難易度の上限（MAX_DIFFICULTY）と★表示
+├─ lib/satteri-spacer.mjs  全角スペースだけの行を半行の空きに変換（Markdown プラグイン）
+├─ pages/                  ルーティング（about.astro、rss.xml.ts、search.astro など）
 └─ styles/global.css       トークン、基本設定、共通部品、本文(.prose)
 public/
 ├─ _redirects              旧URLの転送（Cloudflare Pages）
@@ -43,7 +45,7 @@ README.private.md          作者専用の運用メモ（.gitignore 対象、コ
 - `src/content/puzzles/<slug>/index.md` を作成。フォルダ名がURL `/puzzles/<slug>/` になる
 - 画像は同じフォルダに置き、`![説明](./figure.png)` で参照（png, jpg, webp, avif）。ビルド時に WebP 化、幅1280pxに縮小
 - 画像の説明文（alt）に答えのヒントを書かない（読み上げと検索の対象）
-- フロントマター: `no`, `title`, `description`, `difficulty`(1〜3), `tags`, `answers`, `hint`, `placeholder`, `published`, `draft`
+- フロントマター: `no`, `title`, `description`, `difficulty`(1〜5、上限は `lib/difficulty.ts` の `MAX_DIFFICULTY`), `tags`, `answers`, `hint`, `placeholder`, `published`, `draft`
 - 本文 = 問題文。`## 解説` 以降は解説として扱う
 - 図や記号の中央表示は `<p class="figure">…</p>`
 - 正解の平文はHTMLに出力しない
@@ -60,6 +62,8 @@ README.private.md          作者専用の運用メモ（.gitignore 対象、コ
 - `##` と `###` の見出しが2つ以上あると目次を自動表示
 - コードブロックは言語名を付けると自動でハイライト（Shiki、ライト/ダーク切替）
 - トップの Newest には記事と謎解きが日付順で最大5件並ぶ（記事は `updated` を優先）
+- 半行の空き: 全角スペースだけの行（前後に空行）を書く。`.prose > .spacer` の高さで調整
+- Markdown 処理系は Astro 7 標準の Sätteri（`astro.config.mjs` の `markdown.processor`）。remark/rehype プラグインは使えない。拡張は Sätteri の `hastPlugins` / `mdastPlugins` で書く
 
 ## 6. 検索とコメント
 - 検索は Pagefind。`npm run build` の後段で `dist/pagefind/` に索引を生成（`npm run dev` では検索不可）
@@ -77,6 +81,7 @@ README.private.md          作者専用の運用メモ（.gitignore 対象、コ
 - サイト名、bio、作成者の X、連絡先は `site.config.ts` のみを編集
 - X は `x.handle` と `x.url` を設定すると、トップの連絡先、作成者欄、フッター、シェア文(via)、twitter:creator に反映
 - 記事と謎解きの末尾には `AuthorCard` を置く
+- About の Skills / Interests は `site.config.ts` の `about` に項目を並べる。空の間は「準備中」
 - キャラクター: メガネの子（glasses-girl）は作者の分身。よつは（yotsuha）は作者とは別のキャラクター。作者を表す箇所にはメガネの子だけを使う
 - 画像は `public/images/opt/` の最適化済みファイルを参照し、元の PNG は直接使わない
 

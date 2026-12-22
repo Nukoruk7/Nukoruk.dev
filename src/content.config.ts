@@ -1,6 +1,7 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
+import { MAX_DIFFICULTY } from "./lib/difficulty";
 
 // 謎解き: 1問1フォルダ（puzzles/<slug>/index.md + 画像）。フォルダ名が URL /puzzles/<slug>/ になる
 // 本文 = 問題文。「## 解説」以降は解説として暗号化され、正解時のみ表示
@@ -14,7 +15,7 @@ const puzzles = defineCollection({
     no: z.number().int().positive(),
     title: z.string(),
     description: z.string(),
-    difficulty: z.number().int().min(1).max(3),
+    difficulty: z.number().int().min(1).max(MAX_DIFFICULTY),
     tags: z.array(z.string()).default([]),
     /** 正解。表記ゆれは複数指定。判定前に正規化される */
     answers: z.array(z.string()).min(1),

@@ -7,6 +7,13 @@ export type Contact = {
   icon: "x" | "mail";
 };
 
+/** About の Skills / Interests の1項目 */
+export type AboutItem = {
+  label: string;
+  /** 補足（任意）。例: 「よく使う」「最近始めた」 */
+  note?: string;
+};
+
 /** 作成者の X。handle と url が null の間は「準備中」表示 */
 const x = {
   handle: "ChlopHy_0" as string | null, // @ なし
@@ -37,12 +44,21 @@ export const site = {
   } as { large: string; small: string } | null,
   /** 画面右側に薄く表示する立ち絵。null で非表示 */
   standing: null as string | null, // 使用時は "/images/opt/standing.webp"
+  /**
+   * About ページの Skills（使用言語）と Interests（興味のあること）
+   * 空配列の間は「準備中」表示。アイコンの見せ方は別途決定
+   */
+  about: {
+    skills: [] as AboutItem[],
+    interests: [] as AboutItem[],
+  },
   contacts: [
     { label: x.handle ? `@${x.handle}` : "X", href: x.url, icon: "x" },
     { label: "Mail", href: null, icon: "mail" },
   ] satisfies Contact[],
   nav: [
     { label: "Home", href: "/" },
+    { label: "About", href: "/about/" },
     { label: "Blog", href: "/blog/" },
     { label: "Puzzles", href: "/puzzles/" },
     { label: "Music", href: "/music/" },
