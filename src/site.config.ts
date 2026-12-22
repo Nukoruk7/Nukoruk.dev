@@ -2,8 +2,8 @@
 
 export type Contact = {
   label: string;
-  /** null の間は「準備中」表示 */
-  href: string | null;
+  /** 省略: 文字のみ表示（リンクなし） / null: 「準備中」表示 */
+  href?: string | null;
   icon: "x" | "mail";
 };
 
@@ -40,7 +40,7 @@ export const site = {
   // About ページの Skills / Interests / Games は src/about.config.ts で管理
   contacts: [
     { label: x.handle ? `@${x.handle}` : "X", href: x.url, icon: "x" },
-    { label: "Mail", href: "nukolook7@gmail.com", icon: "mail" },
+    { label: "nukolook7@gmail.com", icon: "mail" },
   ] satisfies Contact[],
   nav: [
     { label: "Home", href: "/" },

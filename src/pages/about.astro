@@ -94,10 +94,10 @@ import { introduction, skillGroups, interests, gamesCaption, gameGroups } from "
                 <span>{c.label}</span>
               </a>
             ) : (
-              <span class="skill contact is-soon">
+              <span class:list={["skill", "contact", { "is-soon": c.href === null }]}>
                 <Icon name={c.icon} size={20} />
                 <span>{c.label}</span>
-                <span class="chip">準備中</span>
+                {c.href === null && <span class="chip">準備中</span>}
               </span>
             )}
           </li>
@@ -243,7 +243,8 @@ import { introduction, skillGroups, interests, gamesCaption, gameGroups } from "
   .intro p { margin: 0; }
 
   /* --- Contact（Skills のタイルを流用） --- */
-  .contact { width: 104px; }
+  /* 幅は内容に合わせ、メールアドレスは1行表示 */
+  .skill.contact { width: auto; min-width: 104px; padding-inline: 14px; white-space: nowrap; }
   a.contact:hover { color: var(--ink); border-color: var(--ink); }
   a.contact:hover :global(svg) { color: var(--accent); transform: translateY(-2px); }
   .contact :global(svg) { color: var(--ink); transition: color 0.2s, transform 0.2s; }

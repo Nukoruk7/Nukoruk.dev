@@ -78,7 +78,7 @@ const sections: Section[] = [
           <li>
             <Icon name={c.icon} size={14} />
             {c.href ? <a class="link" href={c.href} target="_blank" rel="noopener noreferrer">{c.label}</a> : <span>{c.label}</span>}
-            {!c.href && <span class="chip">準備中</span>}
+            {c.href === null && <span class="chip">準備中</span>}
           </li>
         ))}
       </ul>
